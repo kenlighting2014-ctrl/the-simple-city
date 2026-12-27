@@ -94,7 +94,7 @@ Object.assign(Music, {
   },
   rampVols() {
     if (!this.els) return;
-    let base = (Sound.on ? Sound.vol : 0) * (Sound.musicVol || 0.55);
+    let base = (Sound.on ? Sound.vol : 0) * Sound.musicVol;
     if (!isFinite(base) || base < 0) base = 0; if (base > 1) base = 1;
     for (let k = 0; k < 2; k++) {
       const cur = this.vols[k], tgt = this.targets[k] * base;
@@ -112,7 +112,7 @@ Music.syncVol = function () {
   if (!this.master || !this.ac) return;
   const t = this.ac.currentTime, v = Sound.on ? Sound.vol : 0;
   this.master.gain.setTargetAtTime(v, t, 0.08);
-  if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(v * 0.9 * Sound.sfxVol, t, 0.08);
+  if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(0.9 * Sound.sfxVol, t, 0.08);
   if (this.windGain) this.windGain.gain.setTargetAtTime(this.windGain.gain.value > 0.001 ? 0.45 * Sound.sfxVol : 0.0001, t, 0.2);
   this.rampVols();
 };
