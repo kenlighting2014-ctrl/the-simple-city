@@ -1309,3 +1309,28 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
 .item:hover .ico, .cat:hover .ico, .btn:hover .ico { transform: scale(1.12); }
 .trackbox { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--lo); }
 .trackbox b { font-weight: 400; }
+
+/* Stable build drawer: category changes do not resize or shift the panel. */
+#drawer {
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 12px));
+  height: 260px;
+  min-height: 260px;
+  max-height: 260px;
+}
+#cats { flex: 0 0 168px; min-height: 0; }
+#sub { min-width: 0; min-height: 0; overflow: hidden; }
+#items { min-height: 0; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.item { min-height: 190px; }
+.item .pic { height: 66px; min-height: 66px; }
+@media (max-width: 760px) {
+  #drawer {
+    width: calc(100vw - 12px);
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+  #cats { flex-basis: 118px; }
+  #cats .cat { font-size: 15px; }
+  .item { width: 112px; min-height: 172px; }
+}
