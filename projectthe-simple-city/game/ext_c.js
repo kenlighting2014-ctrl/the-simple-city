@@ -48,7 +48,7 @@ function itemCard(it, i) {
   if (cost) em = money(cost);
   return `<button class="item" data-item="${i}" aria-pressed="${press}" ${dis}><div class="pic">${thumbOf(it)}</div><b>${esc(name)}</b>${em ? `<em class="${cost && !canPay(cost) ? 'bad' : ''}">${em}</em>` : ''}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
 }
-function toolLabel() { const current = tool; return current.k === 'zone' ? zoneName(current.t) : current.k === 'road' ? roadName(current.t) : current.k === 'build' ? dName(DEFS[current.t]) : current.k === 'deco' ? decoName(current.t) : current.k === 'disaster' ? disName(current.t) : current.k === 'inspect' ? '' : t('tool.' + current.k); }
+function toolLabel() { const current = tool; if (!current || current.k === 'inspect') return ''; if (current.k === 'zone') return zoneName(current.t); if (current.k === 'road') return roadName(current.t); if (current.k === 'build') return DEFS[current.t] ? dName(DEFS[current.t]) : ''; if (current.k === 'deco') return decoName(current.t); if (current.k === 'disaster') return disName(current.t); return TOOLINFO[current.k] ? t('tool.' + current.k) : ''; }
 drawDock = function () {
   if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
   const lab = toolLabel(), bt = $('#bTool'); bt.hidden = !lab; if (lab) bt.innerHTML = `<span>${esc(lab)}</span>${icon('close', 1.5)}`; $('#bDoze').setAttribute('aria-pressed', tool.k === 'doze');
