@@ -2146,8 +2146,8 @@
         c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.out.buffer), r.W, r.H), 0, 0);
         return (iconCache[name] = { url: c.toDataURL(), w: r.W, h: r.H });
       }
-      // Keep UI pixel-art slots empty until the custom Pixel icon set is supplied.
-      const UI_PIXEL_ASSETS_ENABLED = false;
+      // Keep pixel-art icons and building thumbnails enabled.
+      const UI_PIXEL_ASSETS_ENABLED = true;
       let icon = (name, s = 2) => {
         if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const i = iconURL(name);
