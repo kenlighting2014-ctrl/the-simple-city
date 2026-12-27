@@ -60,14 +60,14 @@
       const Sound = {
         on: localStorage.getItem('simplecity.sound') !== '0',
         vol: +(localStorage.getItem('simplecity.vol') ?? 0.65),
-  musicVol: +(localStorage.getItem('simplecity.musicVol') ?? 0.55) || 0.55,
-  sfxVol: +(localStorage.getItem('simplecity.sfxVol') ?? 0.8) || 0.8,
+  musicVol: +(localStorage.getItem('simplecity.musicVol') ?? 0.55),
+  sfxVol: +(localStorage.getItem('simplecity.sfxVol') ?? 0.8),
   setMusicVol(v) { this.musicVol = clamp(+v || 0, 0, 1); localStorage.setItem('simplecity.musicVol', String(this.musicVol)); if (typeof Music !== 'undefined') Music.syncVol(); },
   setSfxVol(v) { this.sfxVol = clamp(+v || 0, 0, 1); localStorage.setItem('simplecity.sfxVol', String(this.sfxVol)); if (typeof Music !== 'undefined') Music.syncVol(); },
         ac: null,
         play(name) {
           if (typeof Music !== 'undefined' && !Music.els) Music.ensure();
-          if (!this.on || this.vol <= 0.01) return;
+          if (!this.on || this.vol <= 0.01 || this.sfxVol <= 0.001) return;
           try {
             this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)();
             if (this.ac.state === 'suspended') this.ac.resume();
@@ -117,7 +117,7 @@
               g = this.ac.createGain();
             o.type = 'square';
             o.frequency.value = f;
-            const v = Math.max(0.002, 0.045 * this.vol);
+            const v = 0.045 * this.vol * this.sfxVol;
             g.gain.setValueAtTime(v, t);
             g.gain.exponentialRampToValueAtTime(0.0008, t + d);
             o.connect(g).connect(this.ac.destination);
