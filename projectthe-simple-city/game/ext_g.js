@@ -386,7 +386,7 @@ function drawRadiationSmoke(now, z, ox, oy) {
 Disaster.tornado = function (w, x, y) {
   const a = Math.random() * 6.28;
   City.storm = {
-    x, y, a, speed: 3.4, turn: 0, tt: 0, life: 14.5, last: performance.now(), w,
+    x, y, a, speed: 3.4, turn: 0, t: 0, life: 14.5, last: performance.now(), w,
     trail: [], debris: Array.from({ length: 22 }, (_, i) => ({ ang: i * 0.6, r: 0.6 + (i % 5) * 0.55, h: (i * 5) % 42, sp: 5.5 + (i % 4) * 1.8, c: ['#6b5038', '#9a8470', '#4f8a3c', '#c9553b', '#3a3a3a'][i % 5] }))
   };
   City.disasterUntil = performance.now() + 15000;
