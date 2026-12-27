@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#2f6fa6" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Simple City" />
+    <meta
+      name="description"
+      content="A retro pixel-art city builder. Pick a plot on the world map, lay roads, zone homes and keep the lights on."
+    />
+<link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232f6fa6'/%3E%3Crect x='2' y='9' width='3' height='5' fill='%23e8e2d0'/%3E%3Crect x='6' y='5' width='4' height='9' fill='%23c9553b'/%3E%3Crect x='7' y='3' width='1' height='2' fill='%23ffc73a'/%3E%3Crect x='11' y='10' width='3' height='4' fill='%235da343'/%3E%3C/svg%3E"
+    />
+    <!-- What people see when the link is shared in a chat or on social media -->
+    <meta property="og:title" content="The Simple City" />
+    <meta
+      property="og:description"
+      content="A retro pixel-art city builder that runs in your browser. Pick a plot on the world map, paint zones and watch citizens raise the city themselves. Free, no install, no account."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Simple City" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="The Simple City" />
+    <meta
+      name="twitter:description"
+      content="A retro pixel-art city builder in one HTML file. Free, no install, no account."
+    />
+    <title data-i="app.title"></title>
+    <style>
+/*CSS*/
+</style>
+  </head>
+  <body>
+    <canvas id="view" tabindex="0" aria-label="Game view"></canvas>
+
+    <!-- Loading screen -->
+    <section id="boot">
+      <h1>The Simple City</h1>
+      <div class="track" role="progressbar" aria-label="Loading"><i id="bootbar"></i></div>
+      <p id="boottext"><p id="boottext" data-i="boot.load"></p></p>
+    </section>
+
+    <!-- World map -->
+    <section id="lobby" hidden>
+      <h1>The Simple City</h1>
+      <div id="lobbybtns">
+        <span id="lightBal" class="chip" title="Lighting"></span>
+        <button class="btn" id="bRegions" aria-label="Regions" title="Saved regions"></button>
+        <button class="btn" id="bRegion" aria-label="New region" title="New region"></button>
+        <button class="btn sq" data-ui="sound" aria-label="Sound" title="Sound (M)"></button>
+        <button class="btn sq" data-ui="help" aria-label="How to play" title="How to play"></button>
+      </div>
+      <p id="hint"><p id="hint"></p></p>
+      <div id="card" class="win" hidden></div>
+    </section>
+
+    <!-- City HUD -->
+    <section id="hud" hidden>
+      <div id="top" class="pan">
+        <button id="bMenu" class="btn sq" aria-label="City menu" title="City menu"></button>
+        <div id="title"><b id="sName"></b><span id="sDate"></span></div>
+        <button class="st" id="stCash" title="Budget and city report"><i></i><b id="sCash"></b><small id="sNet"></small></button>
+        <button class="st" id="stLight" title="Lighting"><i></i><b id="sLight"></b></button>
+        <button class="st" id="stPop" title="Population"><i></i><b id="sPop"></b></button>
+        <button class="st" id="stHap" title="Happiness"><i id="hapIcon"></i><b id="sHap"></b></button>
+        <button class="st" id="stPow" title="Power used and supplied, in megawatts"><i></i><b id="sPow"></b></button>
+        <button class="st" id="stWat" title="Water used and supplied, in kilolitres"><i></i><b id="sWat"></b></button>
+        <button id="rci" title="Demand meter: homes, shops and industry">
+          <span><i class="r"></i><em>R</em></span
+          ><span><i class="c"></i><em>C</em></span
+          ><span><i class="i"></i><em>I</em></span>
+        </button>
+        <div id="speed" role="group" aria-label="Game speed"></div>
+      </div>
+      <button id="advisor" class="pan" hidden></button>
+      <div id="side">
+        <div id="mapbox" class="pan"><canvas id="map" aria-label="Minimap"></canvas></div>
+        <div id="sidebtns">
+          <button class="btn sq" data-ui="map" aria-label="Minimap" title="Minimap (N)"></button>
+          <button class="btn sq" data-ui="sky" aria-label="Day and night"></button>
+          <button class="btn sq" data-ui="layers" aria-label="Data layers" title="Data layers (L)"></button>
+          <button class="btn sq" data-ui="out" aria-label="Zoom out" title="Zoom out (-)"></button>
+          <button class="btn sq" data-ui="in" aria-label="Zoom in" title="Zoom in (+)"></button>
+        </div>
+        <div id="layers" class="pan" hidden></div>
+        <div id="legend" class="pan" hidden></div>
+      </div>
+      <div id="menu" class="win" hidden></div>
+      <div id="insp" class="win" hidden></div>
+      <div id="report" class="win" hidden></div>
+      <div id="demand" class="win" hidden></div>
+      <div id="lightwin" class="win" hidden></div>
+      <div id="dock">
+        <div id="drawer" class="pan" hidden><nav id="cats" aria-label="Build categories"></nav><div id="sub"></div></div>
+        <div id="dockbar">
+          <button id="bBuild" class="btn" aria-expanded="false"></button>
+          <button id="bDoze" class="btn sq" aria-label="Bulldoze" title="Bulldoze (B)"></button>
+          <button id="bTool" class="btn" hidden></button>
+        </div>
+      </div>
+      <div id="tip" hidden></div>
+    </section>
+
+    <div id="toasts" role="status" aria-live="polite"></div>
+    <canvas id="wipe" hidden></canvas>
+    <div id="wipemsg" hidden>
+      <b></b>
+      <div class="track"><i></i></div>
+      <span></span>
+    </div>
+
+    <dialog id="create" class="win">
+      <div class="bar"><b data-i="dlg.found"></b><button class="x" data-close aria-label="Close"></button></div>
+      <div class="cbody">
+        <div class="cform">
+          <label for="cname"><span data-i="create.name"></span></label>
+          <input id="cname" maxlength="24" autocomplete="off" spellcheck="false" />
+          <h3><span data-i="create.size"></span></h3>
+          <div class="opts four">
+            <button data-size="small"><b>Small</b><span>128 x 128</span></button>
+            <button data-size="medium"><b>Medium</b><span>512 x 512</span></button>
+            <button data-size="large"><b>Large</b><span>1024 x 1024</span></button>
+            <button data-size="mega"><b>Mega</b><span>2000 x 2000</span></button>
+          </div>
+          <h3>Terrain</h3>
+          <div class="opts six" id="cterr"></div>
+          <h3><span data-i="create.diff"></span></h3>
+          <div class="opts four" id="cdiff"></div>
+        </div>
+        <div class="cprev">
+          <canvas id="cmap" width="110" height="110"></canvas>
+          <p id="cinfo"></p>
+          <button class="btn" id="reroll">New land</button>
+        </div>
+      </div>
+      <div class="cfoot"><button class="btn" data-close><button data-close data-i="dlg.cancel"></button><button class="btn go" id="found"><button class="btn go" id="found" data-i="dlg.found"></button></div>
+    </dialog>
+
+    <dialog id="region" class="win">
+      <div class="bar"><b data-i="dlg.create"></b><button class="x" data-close aria-label="Close"></button></div>
+      <div class="cbody">
+        <div class="cform">
+          <label for="rname"><span data-i="reg.name"></span></label>
+          <input id="rname" maxlength="24" autocomplete="off" spellcheck="false" />
+          <label for="rseed"><span data-i="reg.seed"></span></label>
+          <div class="seedrow">
+            <input id="rseed" inputmode="numeric" maxlength="9" autocomplete="off" />
+            <button class="btn sq" id="rdice" aria-label="Randomize seed" title="Randomize"></button>
+          </div>
+          <h3><span data-i="reg.size"></span></h3>
+          <div class="opts three" id="rsize"></div>
+          <h3>Terrain</h3>
+          <div class="opts six" id="rterr"></div>
+          <h3><span data-i="reg.biome"></span></h3>
+          <div class="opts six" id="rbiome"></div>
+          <div class="sliders">
+            <label for="rtrees"><span data-i="reg.trees"></span></label>
+            <div class="seedrow"><input type="range" id="rtrees" min="0" max="100" step="5" /><output id="rtreesv"></output></div>
+            <label for="rdeco"><span data-i="reg.deco"></span></label>
+            <div class="seedrow"><input type="range" id="rdeco" min="0" max="100" step="25" /><output id="rdecov"></output></div>
+          </div>
+        </div>
+        <div class="cprev">
+          <canvas id="rmap" width="110" height="110"></canvas>
+          <p id="rinfo"></p>
+        </div>
+      </div>
+      <div class="cfoot">
+        <p id="rwarn" class="warn" hidden></p>
+        <button class="btn" data-close id="rcancel">Cancel</button><button class="btn go" id="rgo"><button class="btn go" id="rgo" data-i="dlg.create"></button>
+      </div>
+    </dialog>
+
+    <dialog id="regions" class="win">
+      <div class="bar"><b data-i="reg.saved"></b><button class="x" data-close aria-label="Close"></button></div>
+      <ul id="rlist"></ul>
+      <div class="cfoot"><button class="btn" data-close><button class="btn" data-close data-i="dlg.close"></button><button class="btn go" id="rnew"><button class="btn go" id="rnew" data-i="dlg.new"></button></div>
+    </dialog>
+
+    <dialog id="settings" class="win">
+      <div class="bar"><b data-i="set.title"></b><button class="x" data-close aria-label="Close"></button></div>
+      <div class="setbody"></div>
+    </dialog>
+
+    <dialog id="del" class="win">
+      <div class="bar"><b data-i="dlg.del"></b><button class="x" data-close aria-label="Close"></button></div>
+      <p>Delete <b id="delname"></b>? The plot goes back to wild land. This can't be undone.</p>
+      <div class="cfoot">
+        <button class="btn" data-close><button data-close data-i="dlg.keep"></button><button class="btn danger" id="delyes"><button class="btn danger" id="delyes" data-i="dlg.delete"></button>
+      </div>
+    </dialog>
+
+    <dialog id="help" class="win">
+      <div class="bar"><b data-i="help.title"></b><button class="x" data-close aria-label="Close"></button></div>
+      <div class="hbody">
+        <h3>Building</h3>
+        <p>
+          <p data-i="help.b"></p> Put every building within 2 tiles of a road, and connect a power plant and a water source
+          to the same network.
+        </p>
+        <p>
+          <p data-i="help.b2"></p> and it becomes a bridge: wood for dirt, concrete for asphalt, cable-stayed steel for highways.
+        </p>
+        <p>Watch the demand meter (R, C, I): a bar above the line means people want more of that zone. Bigger buildings appear as the city grows.</p>
+        <p><p data-i="help.b4"></p> and barns. Harbor zones must touch water. Dense zones only fill in once the city is big enough.</p>
+        <p><p data-i="help.b5"></p> by founding cities, growing them and playing. Spend 130 earned ⚡ in the Lighting panel to permanently unlock Premium Mode (ultra growth, minimal upkeep, max perks — 100% earned via gameplay, never real money).</p>
+        <p><p data-i="help.b6"></p> an Atomic Bomb, or unleash Fires, Earthquakes, Tornadoes and Meteor Strikes — complete with dynamic climax music and SFX. Afterwards use Clear Rubble and Decontaminate. The sun and moon button switches day and night.</p>
+        <p>Homes, shops, industry, farms and harbors are built by citizens, never by hand. Paint a zone beside a road and they construct, move in and evolve from Level 1 to Level 20 on their own — from cottages to mid-rises, glass high-rises and futuristic neon skyscrapers. Cut off power, water or demand and they downgrade or abandon the building. Paint a different zone over it and they rebuild.</p>
+        <p>
+          Nuclear plants need nearby water, a water supply and a fire station. If the core overheats, shut it down from its
+          inspector.
+        </p>
+        <h3 data-i="help.k"></h3>
+        <dl>
+          <dt data-i="help.k1"></dt>
+          <dd>Move around</dd>
+          <dt data-i="help.k2"></dt>
+          <dd>Zoom</dd>
+          <dt data-i="help.k3"></dt>
+          <dd>Open a build category</dd>
+          <dt data-i="help.k4"></dt>
+          <dd>Inspect, bulldoze, upgrade</dd>
+          <dt data-i="help.k5"></dt>
+          <dd>Pause</dd>
+          <dt data-i="help.k6"></dt>
+          <dd>Data layers, minimap, sound</dd>
+          <dt data-i="help.k7"></dt>
+          <dd>Put the tool away</dd>
+        </dl>
+        <p><p data-i="help.k8"></p>, one finger builds when a tool is active and two fingers move the map.</p>
+        <h3 data-i="help.tsu.h"></h3>
+        <p>
+          <p data-i="help.tsu"></p> a lake, river or sea, or an earthquake centred on water, raises a wave. It floods the
+          shore, sweeps away low buildings, roads and trees, then drains. Towers and high ground fare best.
+        </p>
+        <h3 data-i="help.reg.h"></h3>
+        <p>
+          <p data-i="help.reg"></p> you are playing and starts a clean one with 0 ⚡. Open Regions to switch back or delete
+          old ones. Lighting is counted separately in each region; Premium Mode stays unlocked once bought.
+        </p>
+        <h3 data-i="help.install.h"></h3>
+        <p>
+          Use your browser's install or "Add to Home Screen" option to keep the game on the device; it then runs with no
+          connection. Settings holds the time mode, language and audio controls.
+        </p>
+      </div>
+    </dialog>
+    <script>
+/*JS*/
+</script>
+  </body>
+</html>

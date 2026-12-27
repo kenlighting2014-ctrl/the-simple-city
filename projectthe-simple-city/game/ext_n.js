@@ -1,0 +1,164 @@
+/* =====================================================================
+   36. MENU CONSOLIDATION, WORLD-SCALE LANDMARKS, GARBAGE DISPATCH, DECOR
+   ===================================================================== */
+/* ---------- one Supply category for all utilities ---------- */
+{
+  const at = CATS.findIndex(c => c.id === 'power');
+  const supply = {
+    id: 'supply', name: 'Supply', color: '#f2b04e', icon: 'bolt',
+    hint: 'Power and water plants, in unlock order. Higher tiers need a higher City Level.',
+    items: []
+  };
+  CATS.splice(at, 2, supply); // replaces power + water
+  const order = ['gen', 'wind', 'coal', 'solar', 'biomass', 'gas', 'salt', 'nuke', 'thorium', 'fusion', 'antimatter', 'stellar', 'spire', 'wtower', 'well', 'pump', 'treat', 'reservoir', 'hydro', 'condenser', 'aquifer'];
+  supply.items = order.map(id => ({ k: 'build', t: T[id] }));
+}
+/* ---------- remove the Premium tab completely ---------- */
+{
+  const i = CATS.findIndex(c => c.id === 'premium');
+  if (i >= 0) CATS.splice(i, 1);
+}
+/* ---------- buildings become plain tiered tech, not premium flags ---------- */
+for (const id of ['spire', 'skytower']) { const d = DEFS[T[id]]; delete d.premium; if (!d.reqLv) d.reqLv = id === 'spire' ? 11 : 13; }
+
+/* ---------- world-scale landmarks ---------- */
+Object.assign(ART, {
+  bigpolice: { s: 4, v: 1, h: 120, fn(V, l) {
+    V.gnd(0, 0, 64, 64, PAVE); V.gnd(0, 52, 64, 12, TARMAC); V.gnd(26, 0, 4, 64, PAVE);
+    for (let x = 4; x < 60; x += 6) V.gnd(x, 56, 2, 6, 0xe8e8df);
+    const H = 34 + l * 10, c = 0x3d5a80;
+    V.box(4, 4, 0, 56, 30, H, c, { f: ANY(RECT(24, 0, 12, 12, 0x1c2a3a), BAND(H - 4, H - 2, 0xffc73a), WN(0x7fa8c8, { su: 6, sv: 7, hv: 3, ov: 3 })), tf: RIM(0xffc73a, 0x2a4262) });
+    V.box(20, 30, 0, 24, 8, H + 16, 0x2c4666, { f: ANY(RECT(8, 0, 8, 10, 0x14202e), BAND(H + 10, H + 13, 0x3f7fff)), top: 0x1c2f4a });
+    V.box(28, 36, 0, 8, 4, H + 26, 0x24405e); V.line(31, 38, H + 26, 31, 38, H + 44, 0x9fb6c8); V.dot(31, 38, H + 44, 0x3f7fff);
+    for (let k = 0; k < 3 + l; k++) { V.car(6 + k * 9, 56, 0, 0x22303a); V.box(7 + k * 9, 57, 3, 1, 1, 1, 0x3f7fff); V.box(9 + k * 9, 57, 3, 1, 1, 1, 0xff4030); }
+    for (const [x, y] of [[6, 6], [56, 6], [6, 20], [56, 20]]) V.box(x, y, H, 3, 3, 5, 0x9aa6ac);
+  } },
+  bigfire: { s: 4, v: 1, h: 110, fn(V, l) {
+    V.gnd(0, 0, 64, 64, PAVE); V.gnd(0, 54, 64, 10, TARMAC);
+    for (let x = 4; x < 60; x += 6) V.gnd(x, 58, 2, 5, 0xe8e8df);
+    const H = 30 + l * 9, c = 0xb03a2a;
+    V.box(4, 6, 0, 30, 30, H, c, { f: ANY((u, z, f) => f === 0 && z < 16 && u > 8 && (u - 9) % 10 < 8 ? (z % 2 ? 0xf0efe6 : 0xc8cbce) : 0, BAND(H - 4, H - 2, 0xf4e6b8), WN(0x6b7f92, { su: 5, sv: 6, hv: 3, ov: 14 })), tf: RIM(0xd9b8a0, 0x7a2a20) });
+    V.box(38, 6, 0, 22, 22, H + 12, 0x8f2f22, { f: ANY((u, z, f) => f === 0 && z < 20 && u > 4 && (u - 5) % 7 < 5 ? 0xf0efe6 : 0, BAND(H + 6, H + 9, 0xffc73a)), top: 0x5e2015 });
+    V.hip(37, 5, H + 12, 24, 24, 0x6b6870, 0.9);
+    V.box(24, 36, 0, 16, 10, H + 6, 0xc9452f, { f: RECT(5, 0, 6, 10, 0x2a1c14), top: 0xa8341f });
+    for (let k = 0; k < 2 + l; k++) { V.car(8 + k * 12, 56, 0, 0xd8402a); V.box(9 + k * 12, 57, 6, 1, 2, 1, 0xe8e8e2); }
+    V.cyl(56, 48, 0, 18 + l * 3, 2.2, 0x9aa6ac, { top: 0xe8432f }); V.line(56, 48, 18 + l * 3, 56, 48, 30 + l * 3, 0x9aa6ac);
+  } },
+  bighospital: { s: 4, v: 1, h: 130, fn(V, l) {
+    V.gnd(0, 0, 64, 64, PAVE); V.gnd(0, 54, 64, 10, TARMAC); V.gnd(2, 2, 60, 6, LAWN); V.gnd(2, 50, 60, 6, LAWN);
+    const H = 52 + l * 14, c = 0xf2f5f3;
+    V.box(4, 8, 0, 24, 40, H, c, { f: ANY(BAND(0, 2, 0xd93a2f), WN(0x6aa9c8, { su: 5, wu: 3, sv: 7, hv: 3, ov: 4 })), tf: RIM(0xffffff, 0xb8c0ba) });
+    V.box(32, 8, 0, 28, 28, H + 10, c, { f: ANY(BAND(0, 2, 0xd93a2f), WN(0x6aa9c8, { su: 5, wu: 3, sv: 7, hv: 3, ov: 3 })), tf: RIM(0xffffff, 0xb8c0ba) });
+    V.box(18, 40, 0, 28, 12, H + 4, 0xe2e9e6, { f: ANY(RECT(10, 0, 8, 9, 0x9fd4e6), BAND(H, H + 3, 0xd93a2f)), top: 0xd5dcd8 });
+    // red-cross crown
+    V.box(28, 20, H + 10, 8, 3, 6, 0xd93a2f); V.box(29, 21, H + 10, 6, 1, 6, 0xd93a2f); V.box(28, 19, H + 10, 8, 5, 1, 0xd93a2f);
+    V.box(36, 14, H + 10, 4, 4, 8, 0xb8c0ba);
+    for (let k = 0; k < 3 + l; k++) { V.car(6 + k * 9, 57, 0, 0xffffff); V.box(8 + k * 9, 58, 2, 1, 1, 1, 0xe8432f); }
+    for (const [x, y] of [[4, 46], [58, 46], [4, 12], [58, 12]]) V.tree(x, y, 3, 1);
+    V.line(46, 18, H + 14, 46, 18, H + 24, 0xd5d8d2); V.dot(46, 18, H + 24, 0xffffff);
+  } },
+});
+/* upgrade the existing SWAT HQ into a massive 4x4 landmark */
+ART.swat.s = 4; ART.swat.h = 132;
+ART.swat.fn = function (V, l) {
+  V.gnd(0, 0, 64, 64, PAVE); V.gnd(0, 54, 64, 10, TARMAC); for (let x = 4; x < 60; x += 6) V.gnd(x, 58, 2, 5, 0xe8e8df);
+  const H = 40 + l * 12, c = 0x37474f;
+  V.box(4, 4, 0, 56, 30, H, c, { f: ANY(RECT(24, 0, 14, 14, 0x101a1e), stripes(0xffc73a, H - 5, H - 2), WN(0x5b7f95, { su: 6, sv: 8, hv: 3, ov: 4 })), tf: RIM(0xffc73a, 0x26333a) });
+  V.box(8, 34, 0, 48, 10, H - 6, 0x2b3a42, { f: (u, z) => z === 2 && u % 8 < 4 ? 0x14202e : 0 });
+  V.box(24, 8, H, 16, 16, 12, 0x26333a, { f: (u, z) => z % 3 === 1 ? 0x3f7fff : 0, tf: RIM(0xffc73a, 0x37474f) });
+  V.line(32, 16, H + 12, 32, 16, H + 30, 0x9aa6ac); V.dot(32, 16, H + 30, 0xff4030);
+  for (let k = 0; k < 3 + l; k++) { V.car(6 + k * 12, 56, 0, 0x22303a); V.box(7 + k * 12, 57, 3, 1, 1, 1, 0x3f7fff); V.box(10 + k * 12, 57, 3, 1, 1, 1, 0xff4030); }
+  for (const [x, y] of [[6, 6], [56, 6], [6, 26], [56, 26]]) V.box(x, y, H, 4, 4, 6, 0x9aa6ac);
+};
+const LANDMARKS = [
+  { id: 'bigpolice', name: 'Police Citadel', cat: 'civic', cost: 120000, up: 2200, use: 12, svc: ['police', [42, 55, 70]], reqLv: 12, desc: 'World-scale HQ. Huge security coverage and emergency response' },
+  { id: 'bigfire', name: 'Central Fire Command', cat: 'civic', cost: 95000, up: 1800, use: 10, svc: ['fire', [42, 55, 70]], reqLv: 10, desc: 'World-scale fire command. Answers fires fast' },
+  { id: 'bighospital', name: 'University Hospital', cat: 'civic', cost: 260000, up: 4200, use: 30, svc: ['health', [50, 64, 80]], reqLv: 14, edu: 1, desc: 'World-scale hospital. City-wide health care' },
+];
+for (const d of LANDMARKS) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t; DEFS.push(d); }
+DEFS[T.swat].svc = ['police', [34, 44, 56]];
+DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police stations and it answers emergencies';
+{
+  const svc = CATS.find(c => c.id === 'civic');
+  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }, { k: 'call', t: 'trash' }]);
+}
+
+/* ---------- garbage trucks and trash ---------- */
+// one more vehicle set, baked with the others in core (index 14)
+EMG.trash = { sprite: 14, from: ['swat', 'bigpolice', 'police', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital'], cost: 150, name: 'tool.trash', color: '#7fbf3f' };
+Object.assign(ICONS, { trash2: '<path d="M4 7h16l-1.4 13.4H5.4z"/><path d="M9 7V4h6v3M10 11v6M14 11v6"/>' });
+// buildings slowly fill with trash; it shows as pollution and looks untidy
+{
+  const w0 = World.prototype.add;
+  World.prototype.add = function (t, x, y, lvl, v) { const b = w0.call(this, t, x, y, lvl, v); if (!this.trash) this.trash = new Uint16Array(this.cap); this.trash[b] = 0; return b; };
+  const grow0 = World.prototype.grow;
+  World.prototype.grow = function () { grow0.call(this); if (this.trash) { const a = new Uint16Array(this.cap); a.set(this.trash); this.trash = a; } };
+}
+const processSlice1 = processSlice;
+processSlice = function (w, from, to, m) {
+  processSlice1(w, from, to, m);
+  if (!w.trash) return;
+  for (let b = from; b < to; b++) { const t = w.bt[b]; if (!t) continue; const d = DEFS[t]; if (d.cap || d.jobs) w.trash[b] = Math.min(600, w.trash[b] + (w.pop[b] > 4 ? 2 : 0.4)); }
+};
+{
+  const rf = rebuildFields;
+  rebuildFields = function (w, budget) {
+    if (w.trash) for (let b = 0; b < w.nb && w.bt[b]; b++) { const t = w.trash[b] | 0; if (t > 250 && DEFS[w.bt[b]]) { const d = DEFS[w.bt[b]], x = w.bx[b] + d.s / 2, y = w.by[b] + d.s / 2; splat(w.f.pol, w.G, x, y, 3, Math.min(60, (t - 250) / 6)); } }
+    rf(w, budget);
+  };
+}
+// draw a little litter pile on heavily trashed buildings
+const drawObjects1 = drawObjects;
+drawObjects = function (w, now, z, ox, oy, x0, y0, x1, y1) {
+  drawObjects1(w, now, z, ox, oy, x0, y0, x1, y1);
+  if (!w.trash || z < 0.75) return;
+  const g = G2;
+  for (let b = 0; b < w.nb; b++) { const t = w.bt[b]; if (!t || (w.trash[b] | 0) < 260) continue;
+    const d = DEFS[t], x = w.bx[b], y = w.by[b], px = Math.round(ox + (x - y) * 16 * z), py = Math.round(oy + (x + y + d.s) * 8 * z);
+    if (px < -40 || py < -40 || px > View.W + 40 || py > View.H + 40) continue;
+    for (let k = 0; k < 6; k++) { const hx = hash2(b, k), c = [0xb0a080, 0x8a8f86, 0xc9c2a8, 0x7a6a4a][hx % 4]; g.fillStyle = css(c); g.fillRect(px + ((hx >> 3) % 14) * z - 7 * z, py + ((hx >> 6) % 6) * z, Math.max(2, z * 1.6), Math.max(2, z * 1.2)); }
+  }
+};
+// trucks clear trash in a radius on arrival
+const arriveUnit0 = arriveUnit;
+arriveUnit = function (c) {
+  if (c.emg === 'trash') {
+    const w = City.w; let n = 0;
+    for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - c.x, w.by[b] - c.y) < 9 && w.trash) { if (w.trash[b] > 40) { w.trash[b] = Math.max(0, w.trash[b] - 320); n++; } }
+    w.fieldDirty = true; w.netDirty = true;
+    toast(n ? `Garbage truck collected from ${n} building${n > 1 ? 's' : ''}.` : 'No trash to collect here.');
+    floatText(c.x, c.y, '- trash', '#b8e07a'); Sound.play('doze'); return;
+  }
+  arriveUnit0(c);
+};
+// trash builds up over time and clears slowly on its own in rich areas
+const dayTick1 = dayTick;
+dayTick = function (w) {
+  dayTick1(w);
+  if (!w.trash || w.day % 6) return;
+  for (let b = 0; b < w.nb; b++) if (w.bt[b]) w.trash[b] = Math.max(0, w.trash[b] - (w.f.land[(w.by[b] >> 2) * w.G + (w.bx[b] >> 2)] > 120 ? 3 : 0.5));
+};
+
+/* ---------- two more decorations ---------- */
+Object.assign(ART, {
+  planter: { s: 1, v: 2, h: 18, L: 1, fn(V, l, v) {
+    V.gnd(2, 2, 12, 12, noisy(0xbcbeb4, 0.05));
+    V.box(3, 3, 0, 10, 10, 3, v ? 0xb05a3a : 0x8a8f8c, { top: 0x6b4a2b });
+    for (let k = 0; k < 5; k++) { const x = 4 + hash2(k, v) % 8, y = 4 + hash2(v, k) % 8; V.box(x, y, 3, 1, 1, 3 + (k % 2), [0x3f8f3c, 0x5da343, 0x74b352][k % 3]); V.dot(x, y, 6 + (k % 2), [0xe8567a, 0xffd24a][k % 2]); }
+  } },
+  kiosk: { s: 1, v: 2, h: 34, L: 1, fn(V, l, v) {
+    V.gnd(2, 3, 12, 10, noisy(0xd9cdb0, 0.05));
+    const c = v ? 0x3f6f8f : 0xc9553b;
+    V.box(3, 4, 0, 10, 8, 8, c, { f: ANY(RECT(1, 0, 8, 5, v ? 0xa8dcec : 0xfff0c2), WN(0x5b86a2, { su: 3, sv: 4, hv: 2, ov: 2 })), top: SH(c, 1.12) });
+    V.gable(2, 3, 8, 12, 10, 0, v ? 0x2a4d6b : 0x8f3a28, c, 0.8);
+    V.box(5, 12, 0, 6, 2, 1, 0xd9d3c0);
+  } }
+});
+for (const d of [
+  { id: 'planter', name: 'Planter', cat: 'civic', cost: 70, up: 0, svc: ['park', [3, 3, 3]], noUp: 1, drag: 1, deco: 1, desc: 'A pot of flowers' },
+  { id: 'kiosk', name: 'News Kiosk', cat: 'civic', cost: 420, up: 1, svc: ['park', [5, 5, 5]], noUp: 1, drag: 1, deco: 1, desc: 'Little shop on the corner' }
+]) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t; DEFS.push(d); }
+{
+  const deco = CATS.find(c => c.id === 'deco');
+  deco.items = deco.items.concat(['planter', 'kiosk'].map(id => ({ k: 'build', t: T[id] })));
+}
