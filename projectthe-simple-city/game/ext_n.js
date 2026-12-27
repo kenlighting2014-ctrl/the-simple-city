@@ -81,8 +81,16 @@ for (const d of LANDMARKS) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t
 DEFS[T.swat].svc = ['police', [34, 44, 56]];
 DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police stations and it answers emergencies';
 {
-  const svc = CATS.find(c => c.id === 'civic');
-  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] }));
+  const at = CATS.findIndex(c => c.id === 'civic');
+  const make = (id, name, color, ids, hint) => ({ id, name, full: name, color, hint, items: ids.map(id => ({ k: 'build', t: T[id] })) });
+  const groups = [
+    make('education', 'Education', '#e5b85c', ['kinder', 'school', 'highschool', 'univ', 'academy'], 'Kindergarten, schools, university and academy.'),
+    make('police', 'Police & Security', '#5d8fbd', ['police', 'bigpolice', 'swat'], 'Police stations and SWAT headquarters.'),
+    make('fire', 'Fire & Rescue', '#d96b54', ['fire', 'bigfire'], 'Fire stations and central fire command.'),
+    make('medical', 'Medical', '#68a9a0', ['clinic', 'hospital', 'bighospital'], 'Clinics and hospitals.'),
+    make('civic', 'Parks & Civic', '#76a85e', ['park', 'bigpark', 'plaza'], 'Parks and public spaces.')
+  ];
+  if (at >= 0) CATS.splice(at, 1, ...groups);
 }
 
 /* ---------- garbage trucks and trash ---------- */
