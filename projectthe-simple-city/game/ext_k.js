@@ -211,8 +211,8 @@ function drawSettings() {
     <h3>${icon('lang')} ${t('set.lang')}</h3>
     <div class="langs">${Object.entries(LANGS).map(([k, n]) => `<button data-lang="${k}" aria-pressed="${LANG === k}">${n}</button>`).join('')}</div>
     <h3>${icon('music')} ${t('set.audio')}</h3>
-    <div class="setrow"><span>${t('set.music')}</span><input type="range" id="vMusic" min="0" max="100" step="5" value="${Math.round((Sound.musicVol || 0.55) * 100)}"><output>${Math.round(Sound.musicVol * 100)}%</output></div>
-    <div class="setrow"><span>${t('set.sfx')}</span><input type="range" id="vSfx" min="0" max="100" step="5" value="${Math.round((Sound.sfxVol || 0.8) * 100)}"><output>${Math.round(Sound.sfxVol * 100)}%</output></div>
+    <div class="setrow"><span>${t('set.music')}</span><input type="range" id="vMusic" min="0" max="100" step="5" value="${Math.round((Sound.musicVol ?? 0.55) * 100)}"><output>${Math.round(Sound.musicVol * 100)}%</output></div>
+    <div class="setrow"><span>${t('set.sfx')}</span><input type="range" id="vSfx" min="0" max="100" step="5" value="${Math.round((Sound.sfxVol ?? 0.8) * 100)}"><output>${Math.round(Sound.sfxVol * 100)}%</output></div>
     <div class="setrow"><span>${t('set.mute')}</span><button class="btn" data-mute aria-pressed="${!Sound.on}">${icon(Sound.on ? 'sound' : 'mute')}</button></div>
     <p class="note">${Sky.phase === 2 ? t('set.night') : t('set.day')} · ${diffName(City.w?.meta.mode || 'medium')}</p>`);
 }
