@@ -227,16 +227,7 @@ disCat.items = DISASTERS.map(d => ({ k: 'disaster', t: d[0] })).concat([{ k: 'ac
 ICONS.rain = 'rain'; ICONS.wave = 'wave';
 
 /* ---------- panels: intensity, ED progress, localised cards ---------- */
-const itemCard1 = itemCard;
-itemCard = function (it, i) {
-  if (it.k === 'disaster') {
-    const locked = it.t === 'atom' && !Light.edReady && !City.w.sandbox;
-    const html = itemCard1(it, i);
-    if (!locked) return html.replace(/<b>[^<]*<\/b>/, `<b>${esc(disName(it.t))}</b>`);
-    return `<button class="item locked" data-item="${i}" aria-pressed="false" disabled><div class="pic">${thumbOf(it)}<span class="lock">${icon('padlock', 2)}</span></div><b>${esc(disName(it.t))}</b><em>ED</em><small class="req">${fmt(Light.earned)} / 4,000 ⚡</small></button>`;
-  }
-  return itemCard1(it, i);
-};
+// Disasters are available without Lighting/ED currency requirements.
 const thumbOf0 = thumbOf;
 thumbOf = function (it) {
   if (it.k === 'disaster') return icon({ atom: 'atom', fire: 'fire', quake: 'quake', tornado: 'tornado', meteor: 'meteor', storm: 'rain', tsunami: 'wave' }[it.t] || 'warn', 4);
@@ -250,8 +241,7 @@ drawDock = function () {
   const head = sub.querySelector('#subhead');
   if (head && !head.querySelector('.ints')) {
     head.insertAdjacentHTML('beforeend', `<div class="ints"><span>${t('intensity')}</span>${[1, 2, 3, 4].map(k => {
-      const lock = k === 4 && !Light.edReady && !City.w.sandbox;
-      return `<button data-int="${k}" aria-pressed="${City.intensity === k}" ${lock ? 'disabled title="ED: 4,000 ⚡"' : ''}>${lock ? icon('padlock', 1) : ''}${t('int.' + k)}</button>`;
+      return `<button data-int="${k}" aria-pressed="${City.intensity === k}">${t('int.' + k)}</button>`;
     }).join('')}</div>`);
     head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; if (+b.dataset.int === 4 && !Light.edReady && !City.w.sandbox) return edBlocked(); setIntensity(+b.dataset.int); });
   }
@@ -261,19 +251,13 @@ plan = function (a, b) {
   const p = plan3(a, b);
   if (tool.k === 'disaster') {
     const I = City.intensity;
-    if ((tool.t === 'atom' || City.intensity === 4) && !Light.edReady && !City.w.sandbox) return { tiles: [], jobs: [], cost: 0, n: 0, text: '', bad: t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)) };
     p.text = `${disName(tool.t)} · ${t('int.' + I)}`;
     if (tool.t === 'tsunami') p.text += ` · ~${(3 + 27 * clamp(0.28 + INT_K[I] * 0.42, 0.2, 1.3)).toFixed(0)} m wave`;
     if (tool.t === 'storm') p.text += ` · ${14 + I * 7}s`;
   }
   return p;
 };
-const applyDis0 = apply;
-apply = function (a, b) {
-  if (tool.k === 'disaster' && tool.t === 'atom' && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  if (tool.k === 'disaster' && City.intensity === 4 && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  applyDis0(a, b);
-};
+// Disaster placement has zero currency cost; keep it independent of Lighting/ED balance.
 
 /* ---------- inspector: education tier, dispatch, ED progress ---------- */
 const drawInspector1 = drawInspector;
