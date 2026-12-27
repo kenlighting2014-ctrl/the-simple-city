@@ -43,7 +43,7 @@
     <section id="boot">
       <h1>The Simple City</h1>
       <div class="track" role="progressbar" aria-label="Loading"><i id="bootbar"></i></div>
-      <p id="boottext"><p id="boottext" data-i="boot.load"></p></p>
+      <p id="boottext" data-i="boot.load"></p>
     </section>
 
     <!-- World map -->
@@ -56,7 +56,7 @@
         <button class="btn sq" data-ui="sound" aria-label="Sound" title="Sound (M)"></button>
         <button class="btn sq" data-ui="help" aria-label="How to play" title="How to play"></button>
       </div>
-      <p id="hint"><p id="hint"></p></p>
+      <p id="hint"></p>
       <div id="card" class="win" hidden></div>
     </section>
 
@@ -139,7 +139,7 @@
           <button class="btn" id="reroll">New land</button>
         </div>
       </div>
-      <div class="cfoot"><button class="btn" data-close><button data-close data-i="dlg.cancel"></button><button class="btn go" id="found"><button class="btn go" id="found" data-i="dlg.found"></button></div>
+      <div class="cfoot"><button class="btn" data-close data-i="dlg.cancel"></button><button class="btn go" id="found" data-i="dlg.found"></button></div>
     </dialog>
 
     <dialog id="region" class="win">
@@ -173,14 +173,14 @@
       </div>
       <div class="cfoot">
         <p id="rwarn" class="warn" hidden></p>
-        <button class="btn" data-close id="rcancel">Cancel</button><button class="btn go" id="rgo"><button class="btn go" id="rgo" data-i="dlg.create"></button>
+        <button class="btn" data-close id="rcancel">Cancel</button><button class="btn go" id="rgo" data-i="dlg.create"></button>
       </div>
     </dialog>
 
     <dialog id="regions" class="win">
       <div class="bar"><b data-i="reg.saved"></b><button class="x" data-close aria-label="Close"></button></div>
       <ul id="rlist"></ul>
-      <div class="cfoot"><button class="btn" data-close><button class="btn" data-close data-i="dlg.close"></button><button class="btn go" id="rnew"><button class="btn go" id="rnew" data-i="dlg.new"></button></div>
+      <div class="cfoot"><button class="btn" data-close data-i="dlg.close"></button><button class="btn go" id="rnew" data-i="dlg.new"></button></div>
     </dialog>
 
     <dialog id="settings" class="win">
@@ -192,7 +192,7 @@
       <div class="bar"><b data-i="dlg.del"></b><button class="x" data-close aria-label="Close"></button></div>
       <p>Delete <b id="delname"></b>? The plot goes back to wild land. This can't be undone.</p>
       <div class="cfoot">
-        <button class="btn" data-close><button data-close data-i="dlg.keep"></button><button class="btn danger" id="delyes"><button class="btn danger" id="delyes" data-i="dlg.delete"></button>
+        <button class="btn" data-close data-i="dlg.keep"></button><button class="btn danger" id="delyes" data-i="dlg.delete"></button>
       </div>
     </dialog>
 
@@ -200,17 +200,12 @@
       <div class="bar"><b data-i="help.title"></b><button class="x" data-close aria-label="Close"></button></div>
       <div class="hbody">
         <h3>Building</h3>
-        <p>
-          <p data-i="help.b"></p> Put every building within 2 tiles of a road, and connect a power plant and a water source
-          to the same network.
-        </p>
-        <p>
-          <p data-i="help.b2"></p> and it becomes a bridge: wood for dirt, concrete for asphalt, cable-stayed steel for highways.
-        </p>
+        <p><span data-i="help.b"></span> Put every building within 2 tiles of a road, and connect a power plant and a water source to the same network.</p>
+        <p><span data-i="help.b2"></span> and it becomes a bridge: wood for dirt, concrete for asphalt, cable-stayed steel for highways.</p>
         <p>Watch the demand meter (R, C, I): a bar above the line means people want more of that zone. Bigger buildings appear as the city grows.</p>
-        <p><p data-i="help.b4"></p> and barns. Harbor zones must touch water. Dense zones only fill in once the city is big enough.</p>
-        <p><p data-i="help.b5"></p> by founding cities, growing them and playing. Spend 130 earned ⚡ in the Lighting panel to permanently unlock Premium Mode (ultra growth, minimal upkeep, max perks — 100% earned via gameplay, never real money).</p>
-        <p><p data-i="help.b6"></p> an Atomic Bomb, or unleash Fires, Earthquakes, Tornadoes and Meteor Strikes — complete with dynamic climax music and SFX. Afterwards use Clear Rubble and Decontaminate. The sun and moon button switches day and night.</p>
+        <p><span data-i="help.b4"></span> and barns. Harbor zones must touch water. Dense zones only fill in once the city is big enough.</p>
+        <p><span data-i="help.b5"></span> by founding cities, growing them and playing. Spend 130 earned ⚡ in the Lighting panel to permanently unlock Premium Mode (ultra growth, minimal upkeep, max perks — 100% earned via gameplay, never real money).</p>
+        <p><span data-i="help.b6"></span> an Atomic Bomb, or unleash Fires, Earthquakes, Tornadoes and Meteor Strikes — complete with dynamic climax music and SFX. Afterwards use Clear Rubble and Decontaminate. The sun and moon button switches day and night.</p>
         <p>Homes, shops, industry, farms and harbors are built by citizens, never by hand. Paint a zone beside a road and they construct, move in and evolve from Level 1 to Level 20 on their own — from cottages to mid-rises, glass high-rises and futuristic neon skyscrapers. Cut off power, water or demand and they downgrade or abandon the building. Paint a different zone over it and they rebuild.</p>
         <p>
           Nuclear plants need nearby water, a water supply and a fire station. If the core overheats, shut it down from its
@@ -233,17 +228,11 @@
           <dt data-i="help.k7"></dt>
           <dd>Put the tool away</dd>
         </dl>
-        <p><p data-i="help.k8"></p>, one finger builds when a tool is active and two fingers move the map.</p>
+        <p><span data-i="help.k8"></span>, one finger builds when a tool is active and two fingers move the map.</p>
         <h3 data-i="help.tsu.h"></h3>
-        <p>
-          <p data-i="help.tsu"></p> a lake, river or sea, or an earthquake centred on water, raises a wave. It floods the
-          shore, sweeps away low buildings, roads and trees, then drains. Towers and high ground fare best.
-        </p>
+        <p><span data-i="help.tsu"></span> a lake, river or sea, or an earthquake centred on water, raises a wave. It floods the shore, sweeps away low buildings, roads and trees, then drains. Towers and high ground fare best.</p>
         <h3 data-i="help.reg.h"></h3>
-        <p>
-          <p data-i="help.reg"></p> you are playing and starts a clean one with 0 ⚡. Open Regions to switch back or delete
-          old ones. Lighting is counted separately in each region; Premium Mode stays unlocked once bought.
-        </p>
+        <p><span data-i="help.reg"></span> you are playing and starts a clean one with 0 ⚡. Open Regions to switch back or delete old ones. Lighting is counted separately in each region; Premium Mode stays unlocked once bought.</p>
         <h3 data-i="help.install.h"></h3>
         <p>
           Use your browser's install or "Add to Home Screen" option to keep the game on the device; it then runs with no
