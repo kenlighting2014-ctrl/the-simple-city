@@ -76,10 +76,10 @@ const SVG = {
   grid: '<path d="M3.6 3.6h6.8v6.8H3.6zM13.6 3.6h6.8v6.8h-6.8zM3.6 13.6h6.8v6.8H3.6zM13.6 13.6h6.8v6.8h-6.8z"/>'
 };
 const iconURL0 = iconURL;
+// Use pixel-art assets only. Vector/SVG icon fallbacks are intentionally removed.
 icon = function (name, s = 2) {
-  const d = SVG[name]; if (!d) { const o = ICONS[name] && iconURL0(name); return o ? `<img class="px" src="${o.url}" width="${o.w * s}" height="${o.h * s}" alt="">` : ''; }
-  const px = Math.round(11 * s);
-  return `<svg class="ico" viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const o = ICONS[name] && iconURL0(name);
+  return o ? `<img class="px" src="${o.url}" width="${o.w * s}" height="${o.h * s}" alt="">` : '';
 };
 Object.assign(ICONS, {}); // the ASCII table stays only for the few world sprites that still use it
 
