@@ -18,14 +18,6 @@ lightTick = function (w) { const b = Light.bal; lightTick0(w); if (Light.bal !==
 City.intensity = +(localStorage.getItem('simplecity.intensity') || 2);
 const INT_K = [0, 0.55, 1, 1.6, 2.4]; // destructive force per intensity
 function setIntensity(v) { City.intensity = clamp(v, 1, 4); localStorage.setItem('simplecity.intensity', String(City.intensity)); if (!$('#drawer').hidden) drawDock(); }
-/** Extreme force and the Atomic Bomb are the ED tier. */
-function edBlocked(what) {
-  if (Light.edReady || City.w?.sandbox) return false;
-  toast(t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)), 'warn');
-  $('#edbar') && ($('#edbar').hidden = false);
-  return true;
-}
-
 /* ---------- Storm & Strong Wind ---------- */
 Disaster.storm = function (w, x, y) {
   const I = City.intensity, k = INT_K[I];
