@@ -82,12 +82,11 @@ DEFS[T.swat].svc = ['police', [34, 44, 56]];
 DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police stations and it answers emergencies';
 {
   const svc = CATS.find(c => c.id === 'civic');
-  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }, { k: 'call', t: 'trash' }]);
+  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] }));
 }
 
 /* ---------- garbage trucks and trash ---------- */
-// one more vehicle set, baked with the others in core (index 14)
-EMG.trash = { sprite: 14, from: ['swat', 'bigpolice', 'police', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital'], cost: 150, name: 'tool.trash', color: '#7fbf3f' };
+// Emergency dispatch is not implemented in this build; keep litter simulation only.
 Object.assign(ICONS, { trash2: '<path d="M4 7h16l-1.4 13.4H5.4z"/><path d="M9 7V4h6v3M10 11v6M14 11v6"/>' });
 // buildings slowly fill with trash; it shows as pollution and looks untidy
 {
@@ -120,18 +119,6 @@ drawObjects = function (w, now, z, ox, oy, x0, y0, x1, y1) {
     if (px < -40 || py < -40 || px > View.W + 40 || py > View.H + 40) continue;
     for (let k = 0; k < 6; k++) { const hx = hash2(b, k), c = [0xb0a080, 0x8a8f86, 0xc9c2a8, 0x7a6a4a][hx % 4]; g.fillStyle = css(c); g.fillRect(px + ((hx >> 3) % 14) * z - 7 * z, py + ((hx >> 6) % 6) * z, Math.max(2, z * 1.6), Math.max(2, z * 1.2)); }
   }
-};
-// trucks clear trash in a radius on arrival
-const arriveUnit0 = arriveUnit;
-arriveUnit = function (c) {
-  if (c.emg === 'trash') {
-    const w = City.w; let n = 0;
-    for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - c.x, w.by[b] - c.y) < 9 && w.trash) { if (w.trash[b] > 40) { w.trash[b] = Math.max(0, w.trash[b] - 320); n++; } }
-    w.fieldDirty = true; w.netDirty = true;
-    toast(n ? `Garbage truck collected from ${n} building${n > 1 ? 's' : ''}.` : 'No trash to collect here.');
-    floatText(c.x, c.y, '- trash', '#b8e07a'); Sound.play('doze'); return;
-  }
-  arriveUnit0(c);
 };
 // trash builds up over time and clears slowly on its own in rich areas
 const dayTick1 = dayTick;
