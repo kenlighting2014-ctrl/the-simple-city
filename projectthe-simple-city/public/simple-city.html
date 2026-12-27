@@ -9217,7 +9217,7 @@ drawDock = function () {
   const hint = act ? (act.k === 'build' ? dName(DEFS[act.t]) + '. ' + (DEFS[act.t].drag ? t('plan.drag') : t('plan.tap')) : act.k === 'zone' ? t('tool.dezone.h') : t('tool.' + act.k + '.h') || c.hint) : c.premium && !Light.premium && !City.w.sandbox ? `Premium Mode unlocks at ${Light.NEED} ⚡. You have ${Light.bal} ⚡.` : c.hint;
   $('#sub').innerHTML = `<div id="subhead"><b>${esc(c.full || c.name)}</b><span>${esc(hint)}</span></div><div id="items">${c.items.map(itemCard).join('')}</div>`; $('#items').scrollLeft = keep;
 };
-toggleCat = function (i) { if (!CATS[i]) return; Sound.play('tick'); openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
+toggleCat = function (i) { if (!CATS[i]) return; Sound.play('tick'); if (City.drawer && openCat === i) { City.drawer = false; openCat = -1; setTool({ k: 'inspect' }); $('#menu').hidden = $('#report').hidden = true; drawDock(); return; } openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
 const setTool0 = setTool;
 setTool = function (nextTool, cat = -1) {
   const drawerWasOpen = !!City.drawer;
