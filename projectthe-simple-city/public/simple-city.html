@@ -1427,10 +1427,9 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
   min-width: 0;
   white-space: normal;
 }
-#cats .cat .px,
+/* Remove non-pixel vector icons; keep pixel-art .px images visible. */
 #cats .cat .ico,
-#cats .cat svg,
-#cats .cat img { display: none !important; }
+#cats .cat svg { display: none !important; }
 #sub { flex: 1 1 0; min-width: 0; }
 #items { overflow-x: hidden !important; overflow-y: auto !important; flex-wrap: wrap; }
 @media (max-width: 760px) {
@@ -3815,8 +3814,8 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
         c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.out.buffer), r.W, r.H), 0, 0);
         return (iconCache[name] = { url: c.toDataURL(), w: r.W, h: r.H });
       }
-      // Keep UI pixel-art slots empty until the custom Pixel icon set is supplied.
-      const UI_PIXEL_ASSETS_ENABLED = false;
+      // Keep pixel-art icons and building thumbnails enabled.
+      const UI_PIXEL_ASSETS_ENABLED = true;
       let icon = (name, s = 2) => {
         if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const i = iconURL(name);
