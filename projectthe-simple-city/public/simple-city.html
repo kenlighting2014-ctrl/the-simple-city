@@ -1661,6 +1661,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
               [440, 0.12],
             ],
           }[name];
+          if (!N) return;
           let t = this.ac.currentTime;
           for (const [f, d] of N) {
             const o = this.ac.createOscillator(),
@@ -3277,8 +3278,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
             const B = (p, z, len, h, c, op) => { const a = fwd ? p : L - p - len; along ? V.box(6, o + a, z, 4, len, h, c, op) : V.box(o + a, 6, z, len, 4, h, c, op); };
             B(0, 0, L, 1, 0x24282e); B(0, 1, L, k.ladder ? 4 : 3, k.body, { f: (u, v) => (v === 1 ? k.stripe : 0) });
             if (k.cross) B(2, 2, 3, 1, 0xd93a2f);
-            if (k.ladder) { B(1, 4, 2, 0xe6e9e4); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 5, along ? 1 : 9, along ? 9 : 1, 1, 0xcfd6d9); }
-      if (k.compactor) { B(1, 4, 6, 2, 0x6f9f4a); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 6, along ? 1 : 9, along ? 9 : 1, 1, 0xb8e07a); }
+            if (k.ladder) { B(1, 4, 2, 1, 0xe6e9e4); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 5, along ? 1 : 9, along ? 9 : 1, 1, 0xcfd6d9); }
       if (k.compactor) { B(1, 4, 6, 2, 0x6f9f4a); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 6, along ? 1 : 9, along ? 9 : 1, 1, 0xb8e07a); }
             B(L - 3, k.ladder ? 4 : 3, 3, 1, 0x9fd4e6, { top: k.body });
             V.box(along ? 6 : o + 2, along ? o + 2 : 6, k.ladder ? 5 : 4, along ? 4 : 1, along ? 1 : 4, 1, 0x2b3138);
@@ -4129,8 +4129,8 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
           this.roadDirty = false;
         }
         /** Returns '' when a building fits, otherwise the reason it does not. */
-        why(t, x, y) {
-          const d = DEFS[t],
+        why(type, x, y) {
+          const d = DEFS[type],
             n = this.n,
             s = d.s;
           if (x < 0 || y < 0 || x + s > n || y + s > n) return t('plan.out');
@@ -4785,23 +4785,23 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
           fl = w.fl[b],
           big = clamp(w.stats.pop / 1500, 0, 1);
         let h = 58 + diffOf(w).hap;
-        const add = (v, t) => {
+        const add = (v, lbl) => {
           v = Math.round(v);
           h += v;
-          if (why && v) why.push([t, v]);
+          if (why && v) why.push([lbl, v]);
         };
         if (fl & F.NOR) add(-40, t('why.nor'));
         if (fl & F.NOP) add(-26, t('why.nop'));
         if (fl & F.NOW) add(-24, t('why.now'));
         if (d.cat === 'R') {
-          for (const [k, t] of [
+          for (const [k, lbl] of [
             ['police', 'Police'],
             ['fire', 'Fire cover'],
             ['health', 'Health care'],
             ['edu', 'Schools'],
           ]) {
             const c = f[k][p] / 255;
-            add(c > 0.15 ? c * 9 : -7 * big, c > 0.15 ? t : 'No ' + t.toLowerCase());
+            add(c > 0.15 ? c * 9 : -7 * big, c > 0.15 ? lbl : 'No ' + lbl.toLowerCase());
           }
           add((f.park[p] / 255) * 22, 'Parks nearby');
         } else if (d.edu) add((f.edu[p] / 255 - 0.4) * 30, f.edu[p] > 102 ? 'Skilled workers' : 'Few skilled workers');
@@ -5149,7 +5149,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
         if (net && w.ratioP[net] < 1) r.push(['Grid overloaded', 1.4]);
         return r;
       }
-      function coolReactors(w) { return;
+      function coolReactors(w) {
         if (!w.nukes || !w.meta.live) return;
         for (const b of w.nukes) {
           if (DEFS[w.bt[b]]?.id !== 'nuke') continue;
@@ -11516,7 +11516,6 @@ const TR = h => `${U}/${h}`;
 const MP3 = (hash, name) => `${U}/transcoded/${hash}/${encodeURIComponent(name)}.mp3`;
 const MUSIC = {
   day: [
-    { t: 'Mozart — Rondo alla Turca (live on an 1850 piano)', o: TR('4/4e/Mozart-Marsz_turecki-%28Romuald_Greiss%29.ogg'), m: MP3('4/4e', 'Mozart-Marsz_turecki-(Romuald_Greiss).ogg') },
     { t: 'Mozart — Sonata K.331, III. Allegro (Turkish March)', o: TR('b/bf/Mozart_-_Piano_Sonata_No._11_in_A_major_-_III._Allegro_%28Turkish_March%29.ogg'), m: MP3('b/bf', 'Mozart_-_Piano_Sonata_No._11_in_A_major_-_III._Allegro_(Turkish_March).ogg') },
     { t: 'Mozart — Sonata K.331, theme', o: TR('d/de/Piano_Sonata_No._11%2C_Tema.ogg'), m: MP3('d/de', 'Piano_Sonata_No._11,_Tema.ogg') },
     { t: 'Beethoven — Moonlight Sonata, II. Allegretto', o: TR('4/47/Beethoven_Moonlight_2nd_movement.ogg'), m: MP3('4/47', 'Beethoven_Moonlight_2nd_movement.ogg') },
@@ -11748,111 +11747,31 @@ const drawFx5 = drawFx;
 drawFx = function (now, z, ox, oy) { drawFx5(now, z, ox, oy); drawWeather(now, z); };
 const clearFx0 = clearFx;
 clearFx = function () { clearFx0(); City.weather = null; City.wind = 0; };
-
-/* =====================================================================
-   37. EMERGENCY DISPATCH: visible police cars, ambulances and engines
-   ===================================================================== */
-const EMG = {
-  police: { sprite: 11, from: ['police', 'swat'], cost: 250, name: 'tool.police', color: '#3f7fff' },
-  medic: { sprite: 12, from: ['clinic', 'hospital'], cost: 400, name: 'tool.medic', color: '#ff5a4a' },
-  fire: { sprite: 13, from: ['fire'], cost: 0, name: 'dis.fire', color: '#ff8a1f' }
-};
-function nearestStation(w, ids, x, y) {
-  let best = -1, bd = 1e9;
-  for (let b = 0; b < w.nb; b++) {
-    const t = w.bt[b]; if (!t) continue; const d = DEFS[t];
-    if (!ids.includes(d.id) || d.svc && (w.fl[b] & F.OFF)) continue;
-    const q = Math.hypot(w.bx[b] - x, w.by[b] - y); if (q < bd) { bd = q; best = b; }
-  }
-  return best < 0 ? null : { b: best, d: bd, x: w.bx[best], y: w.by[best] };
-}
-/** Drive a vehicle along roads from a station to a target; returns null when unreachable. */
-function sendUnit(kind, tx, ty) {
-  const w = City.w, E = EMG[kind], st = nearestStation(w, E.from, tx, ty);
-  if (!st) return null;
-  const a = findRoad(w, st.b), z = w.bid[ty * w.n + tx] ? findRoad(w, w.bid[ty * w.n + tx] - 1) : (w.road[ty * w.n + tx] ? ty * w.n + tx : -1);
-  if (a < 0 || z < 0) return null;
-  const path = findPath(w, a, z, 20000); // station road -> target road, ends at target
-  if (path.length < 2) return null;
-  const x0 = path[0] % w.n, y0 = (path[0] / w.n) | 0, m = w.mask(x0, y0); let d = 0; while (!(m >> d & 1) && d < 3) d++;
-  const c = { x: x0, y: y0, d, nd: d, t: 0, k: E.sprite, ln: 0, wait: 0, len: 0.7, ox: 0, oy: 0, fx: x0 + 0.5, fy: y0 + 0.5, route: path, emg: kind, arrive: false };
-  if (c.route[0] === x0 + y0 * w.n) c.route.shift(); // drop the tile we start on
-  c.nd = routeDir(w, c, x0, y0); if (c.nd < 0) { c.nd = d; if (!((m >> c.nd) & 1)) c.nd = nextDir(w, x0, y0, d); }
-  City.cars.push(c); return c;
-}
-function routeDir(w, c, x, y) {
-  const n = w.n, here = y * n + x;
-  for (let guard = 0; guard < 400 && c.route.length; guard++) {
-    const next = c.route[0];
-    if (next === here) { c.route.shift(); if (!c.route.length) { c.arrive = true; return -1; } continue; }
-    const nx = next % n, ny = (next / n) | 0, dx = nx - x, dy = ny - y;
-    if (dx === 1 && dy === 0) return 2; if (dx === -1 && dy === 0) return 0; if (dx === 0 && dy === 1) return 3; if (dx === 0 && dy === -1) return 1;
-    // the next planned tile is not adjacent (target off-road): walk to the nearest road tile of the route
-    let best = 0, bd = 1e9;
-    for (let k = 0; k < c.route.length; k++) { const rx = c.route[k] % n, ry = (c.route[k] / n) | 0, d = Math.abs(rx - x) + Math.abs(ry - y); if (d < bd && ((rx === x) !== (ry === y))) { bd = d; best = k; } }
-    if (best > 0) c.route.splice(0, best);
-    const t2 = c.route[0], tx = t2 % n, ty = (t2 / n) | 0, ddx = tx - x, ddy = ty - y;
-    if (ddx === 1 && ddy === 0) return 2; if (ddx === -1 && ddy === 0) return 0; if (ddx === 0 && ddy === 1) return 3; if (ddx === 0 && ddy === -1) return 1;
-    c.route.shift();
-  }
-  c.arrive = true; return -1;
-}
-/** Arrivals: put out fires, calm a block, or bring people back. */
-function arriveUnit(c) {
-  const w = City.w, x = c.x, y = c.y;
-  if (c.emg === 'fire') { let n = 0; for (let b = 0; b < w.nb; b++) if (w.bt[b] && w.fl[b] & F.FIRE && Math.hypot(w.bx[b] - x, w.by[b] - y) < 7) { w.fl[b] &= ~F.FIRE; w.aux[b] = 0; n++; } if (n) { toast(t('toast.fire2', n)); emit('splash', x + 0.5, y + 0.5, 22, { up: 26, speed: 2 }); } }
-  else if (c.emg === 'police') { let n = 0; for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - x, w.by[b] - y) < 8) { w.stress[b] = Math.max(0, w.stress[b] - 45); w.hap[b] = Math.min(100, w.hap[b] + 9); if (w.fl[b] & F.ABAN && w.radAt(w.bx[b], w.by[b]) < 12) { w.fl[b] &= ~F.ABAN; w.born[b] = performance.now(); touchBuilding(w, b); n++; } } toast(n ? t('toast.police2', n) : t('toast.police')); floatText(x, y, '+ ' + t('why.pol').toLowerCase(), '#9fd0ff'); }
-  else { let n = 0; for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - x, w.by[b] - y) < 9) { w.hap[b] = Math.min(100, w.hap[b] + 14); w.stress[b] = 0; if (w.fl[b] & F.ABAN && w.radAt(w.bx[b], w.by[b]) < 12) { w.fl[b] &= ~F.ABAN; w.born[b] = performance.now(); touchBuilding(w, b); n++; } else if (DEFS[w.bt[b]].cap) w.pop[b] = Math.min(capOf(DEFS[w.bt[b]], w.bl[b]), w.pop[b] + 2); } toast(n ? t('toast.medic2', n) : t('toast.medic')); floatText(x, y, '+ ' + t('why.health').toLowerCase(), '#ffb0a4'); }
-  Sound.play('place'); w.fieldDirty = true; City.dirty = true;
-}
-function stepUnits() {
-  const cars = City.cars;
-  for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.emg && (c.arrive || c.dead)) { if (c.arrive) arriveUnit(c); cars[i] = cars[cars.length - 1]; cars.pop(); } }
-  // engines answer fires on their own, a few at a time
-  const w = City.w; if (!w || City.paused || !w.meta.live) return;
-  let active = 0, fire = -1;
-  for (const c of cars) if (c.emg === 'fire') active++;
-  if (active < 3) for (let b = 0; b < w.nb; b++) if (w.bt[b] && w.fl[b] & F.FIRE && w.aux[b] > 1) { fire = b; break; }
-  if (fire >= 0 && w.day !== City.lastEngineDay) { City.lastEngineDay = w.day; if (sendUnit('fire', w.bx[fire], w.by[fire])) Sound.play('alarm'); }
-}
-const stepCars0 = stepCars;
-stepCars = function (dt) { stepCars0(dt); stepUnits(); };
-function planCall(a, b) {
-  const w = City.w, [x, y] = b, E = EMG[tool.t], p = { tiles: [], jobs: [[x, y]], cost: w.sandbox ? 0 : E.cost, rings: [], n: 0, text: '', bad: '' };
-  if (!w.inside(x, y)) { p.bad = 'Outside the city'; return p; }
-  const st = nearestStation(w, E.from, x, y);
-  if (!st) { p.bad = tool.t === 'police' ? t('plan.nopol') : t('plan.nomed'); return p; }
-  const idx = w.bid[y * w.n + x] - 1;
-  p.n = 1; p.tiles.push({ x, y, k: 'pick' }); p.rings.push({ x: x + 0.5, y: y + 0.5, r: 8, c: E.color });
-  p.text = `${t(E.name)} → ${idx >= 0 ? dName(DEFS[w.bt[idx]]) : t('plan.spot')}` + (st.d > 46 ? ' (far away)' : '');
-  if (!w.sandbox && !canPay(E.cost)) p.bad = 'Not enough cash';
-  return p;
-}
-const plan2 = plan;
-plan = function (a, b) { if (tool.k === 'call') return planCall(a, b); return plan2(a, b); };
-const apply1 = apply;
-apply = function (a, b) {
-  if (tool.k === 'call') {
-    const p = plan(a, b); if (!p.n) { toast(p.bad || t('dispatch.none'), 'bad'); Sound.play('bad'); return; }
-    const c = sendUnit(tool.t, b[0], b[1]);
-    if (!c) { toast(t('toast.nostation'), 'bad'); Sound.play('bad'); return; }
-    pay(p.cost); toast(t('toast.dispatch'), 'warn', b[0], b[1]); Sound.play('level'); setTool({ k: 'inspect' }); return;
-  }
-  apply1(a, b);
-};
-
 /* =====================================================================
    38. SWAT HQ, MORE SCHOOLS AND DECORATIONS
    ===================================================================== */
 Object.assign(ART, {
   swat: { s: 2, v: 1, h: 56, fn(V, l) {
-    V.gnd(0, 0, 32, 32, PAVE); V.gnd(0, 24, 32, 8, TARMAC); const H = 13 + l * 4, c = 0x37474f;
-    V.box(2, 2, 0, 28, 20, H, c, { f: ANY(RECT(11, 0, 6, 6, 0x1c2a2e), stripes(0xffc73a, H - 3, H - 1), WN(0x5b7f95, { su: 4, sv: 5, ov: 2 })), tf: RIM(0xffc73a, 0x26333a) });
+    V.gnd(0, 0, 32, 32, PAVE); V.gnd(0, 24, 32, 8, TARMAC);
+    const H = 13 + l * 4, c = 0x37474f;
+    V.box(2, 2, 0, 28, 20, H, c, {
+      f: ANY(
+        RECT(11, 0, 6, 6, 0x1c2a2e),
+        BAND(H - 3, H - 1, 0xffc73a),
+        WN(0x5b7f95, { su: 4, sv: 5, ov: 2 })
+      ),
+      tf: RIM(0xffc73a, 0x26333a)
+    });
     V.box(4, 20, 0, 24, 3, H - 4, 0x2b3a42, { f: RECT(2, 0, 20, 3, 0x101a1e) });
     V.box(12, 4, H, 8, 8, 4, 0x26333a, { tf: RIM(0xffc73a, 0x37474f) });
     for (const [x, y] of [[13, 5], [17, 5]]) V.line(x, y, H + 4, x, y, H + 12, 0x9aa6ac);
-    V.box(2, 2, H - 2, 2, 2, 2, 0x3f7fff); V.box(28, 2, H - 2, 2, 2, 2, 0xff4030);
-    for (let i = 0; i < 2 + l; i++) { V.car(4 + i * 8, 26, 0, 0x22303a); V.box(5 + i * 8, 27, 3, 1, 1, 1, 0x3f7fff); V.box(7 + i * 8, 27, 3, 1, 1, 1, 0xff4030); }
+    V.box(2, 2, H - 2, 2, 2, 2, 0x3f7fff);
+    V.box(28, 2, H - 2, 2, 2, 2, 0xff4030);
+    for (let i = 0; i < 2 + l; i++) {
+      V.car(4 + i * 8, 26, 0, 0x22303a);
+      V.box(5 + i * 8, 27, 3, 1, 1, 1, 0x3f7fff);
+      V.box(7 + i * 8, 27, 3, 1, 1, 1, 0xff4030);
+    }
     if (l > 1) V.cyl(26, 6, H, 12, 1.2, 0x9aa6ac, { top: 0xff4030 });
   } },
   kinder: { s: 1, v: 2, h: 32, fn(V, l, v) {
