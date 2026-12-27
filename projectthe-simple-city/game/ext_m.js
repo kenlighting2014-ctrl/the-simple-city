@@ -219,7 +219,7 @@ const decoCat = CATS.find(c => c.id === 'deco');
 decoCat.items = decoCat.items.concat(['statue', 'bench', 'flowerbed', 'hedge', 'slamp', 'fountain'].map(id => ({ k: 'build', t: T[id] })));
 decoCat.hint = 'Trees and props paint the ground; statues, benches, lamps, flowers, hedges and fountains are placed like buildings.';
 const svcCat = CATS.find(c => c.id === 'civic');
-svcCat.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'swat', 'fire', 'clinic', 'hospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }]);
+svcCat.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'swat', 'fire', 'clinic', 'hospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] }));
 svcCat.hint = 'Schools teach, stations protect. Call Police or Call Ambulance sends a vehicle you can watch drive there.';
 const disCat = CATS.find(c => c.id === 'dis');
 DISASTERS.push(['storm', 'Storm & Strong Wind', 'rain', 'Rain, lightning and wind that tears at trees'], ['tsunami', 'Tsunami', 'wave', 'A wave that floods the shore']);
@@ -229,10 +229,6 @@ ICONS.rain = 'rain'; ICONS.wave = 'wave';
 /* ---------- panels: intensity, ED progress, localised cards ---------- */
 const itemCard1 = itemCard;
 itemCard = function (it, i) {
-  if (it.k === 'call') {
-    const E = EMG[it.t], on = sameTool(it, tool);
-    return `<button class="item" data-item="${i}" aria-pressed="${on}"><div class="pic">${icon(it.t === 'police' ? 'siren' : 'medic', 4)}</div><b>${t(E.name)}</b><em class="${canPay(E.cost) ? '' : 'bad'}">${City.w.sandbox ? '—' : money(E.cost)}</em><small>${it.t === 'police' ? 'Needs a police or SWAT base' : 'Needs a clinic or hospital'}</small></button>`;
-  }
   if (it.k === 'disaster') {
     const locked = it.t === 'atom' && !Light.edReady && !City.w.sandbox;
     const html = itemCard1(it, i);
@@ -290,25 +286,10 @@ drawInspector = function () {
   if (d.eduTier) add += `<dl><dt>${t('insp.edu')}</dt><dd>${d.eduTier} / 5</dd><dt>${t('report.edu')} boost</dt><dd class="good">+${Math.round(d.eduTier * 4 + d.svc[1][Math.min(2, w.bl[b])] * 0.6)}%</dd></dl>`;
   if (d.swat) add += `<dl><dt>${t('insp.security')}</dt><dd class="good">High</dd><dt>${t('insp.dispatch')}</dt><dd>Police + fire</dd></dl>`;
   // any building can call for help; the buttons say so when no base can reach it
-  const hasPol = !!nearestStation(w, EMG.police.from, w.bx[b], w.by[b]), hasMed = !!nearestStation(w, EMG.medic.from, w.bx[b], w.by[b]);
-  add += `<div class="row" style="padding:10px 0 0"><button class="btn" data-i="callpolice" ${hasPol ? '' : 'disabled title="' + t('dispatch.none') + '"'}>${icon('siren')} ${t('tool.police')}</button><button class="btn" data-i="callmedic" ${hasMed ? '' : 'disabled title="' + t('dispatch.none') + '"'}>${icon('medic')} ${t('tool.medic')}</button></div>`;
   // the inspector redraws several times a second: update one box instead of appending again
   let box = info.querySelector('.inspx');
   if (add) { if (!box) { box = document.createElement('div'); box.className = 'inspx'; info.append(box); } if (box.last !== add) { box.last = add; box.innerHTML = add; } }
   else if (box) box.remove();
-};
-const inspectorAction1 = inspectorAction;
-inspectorAction = function (a) {
-  if ((a === 'callpolice' || a === 'callmedic') && City.sel?.b !== undefined) {
-    const w = City.w, kind = a === 'callpolice' ? 'police' : 'medic', E = EMG[kind];
-    const near = nearestStation(w, E.from, w.bx[City.sel.b], w.by[City.sel.b]);
-    if (!near) return toast(t('toast.nostation'), 'bad');
-    if (!w.sandbox && !canPay(E.cost)) return toast('Not enough cash', 'bad');
-    if (!sendUnit(kind, w.bx[City.sel.b], w.by[City.sel.b])) return toast(t('toast.nostation'), 'bad');
-    if (!w.sandbox) w.cash -= E.cost;
-    toast(t('dispatch.sent'), 'warn'); Sound.play('level'); City.dirty = true; return;
-  }
-  inspectorAction1(a);
 };
 const drawLightWin1 = drawLightWin;
 drawLightWin = function () { drawLightWin1(); };
