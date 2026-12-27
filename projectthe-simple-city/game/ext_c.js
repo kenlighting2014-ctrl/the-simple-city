@@ -69,7 +69,7 @@ setTool = function (nextTool, cat = -1) {
 };
 const closeTools0 = closeTools;
 closeTools = function () { closeTools0(); City.drawer = false; for (const s of ['#demand', '#lightwin']) $(s).hidden = true; };
-function toggleDrawer() { if (City.drawer && openCat >= 0) City.drawer = false; else { City.drawer = true; if (openCat < 0) openCat = 0; } Sound.play('tick'); drawDock(); }
+function toggleDrawer() { if (City.drawer && openCat >= 0) { City.drawer = false; if (tool.k !== 'inspect') setTool({ k: 'inspect' }); else drawDock(); } else { City.drawer = true; if (openCat < 0) openCat = 0; drawDock(); } Sound.play('tick'); }
 
 /* ---------- demand meter and Lighting panels ---------- */
 function drawDemand() {
