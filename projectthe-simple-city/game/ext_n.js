@@ -159,3 +159,98 @@ for (const d of [
   const deco = CATS.find(c => c.id === 'deco');
   deco.items = deco.items.concat(['planter', 'kiosk'].map(id => ({ k: 'build', t: T[id] })));
 }
+
+
+/* ---------- Supply picker: Electricity / Water sub-panels ---------- */
+{
+  let supplyView = 'choose';
+  let supplyKind = '';
+  let visibleSupplyItems = [];
+
+  const supplyIndex = () => CATS.findIndex(c => c.id === 'supply');
+  const supplyItems = kind => {
+    const cat = CATS[supplyIndex()];
+    return (cat?.items || []).filter(it => {
+      const d = it.k === 'build' ? DEFS[it.t] : null;
+      return d && d.cat === (kind === 'power' ? 'power' : 'water');
+    });
+  };
+  const drawDockBeforeSupply = drawDock;
+  drawDock = function () {
+    drawDockBeforeSupply();
+    const idx = supplyIndex();
+    if (!City.w || !City.drawer || openCat !== idx) return;
+    const sub = $('#sub');
+    if (!sub) return;
+
+    if (supplyView === 'choose') {
+      sub.innerHTML = `
+        <div class="supply-panel supply-fade-in">
+          <div class="supply-heading"><b>Choose a supply</b><span>Select the utility you want to build.</span></div>
+          <div class="supply-choices">
+            <button class="supply-choice power" data-supply-kind="power">
+              ${icon('bolt', 3)}<b>Electricity</b><small>Power plants and generators</small>
+            </button>
+            <button class="supply-choice water" data-supply-kind="water">
+              ${icon('drop', 3)}<b>Water</b><small>Towers, wells and water plants</small>
+            </button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    visibleSupplyItems = supplyItems(supplyKind);
+    const title = supplyKind === 'power' ? 'Electricity' : 'Water';
+    sub.innerHTML = `
+      <div class="supply-panel supply-fade-in">
+        <div class="supply-heading supply-tools-heading">
+          <button class="btn supply-back" data-supply-back>${icon('back', 1.5)}<span>Back</span></button>
+          <b>${title}</b>
+          <span>${visibleSupplyItems.length} tools</span>
+        </div>
+        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => itemCard(it, i)).join('')}</div>
+      </div>`;
+  };
+
+  const cats = $('#cats');
+  cats?.addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    const idx = supplyIndex();
+    if (+b.dataset.cat === idx) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      supplyView = 'choose';
+      supplyKind = '';
+      toggleCat(idx);
+    } else {
+      supplyView = 'choose';
+      supplyKind = '';
+    }
+  }, true);
+
+  $('#sub')?.addEventListener('click', e => {
+    if (openCat !== supplyIndex()) return;
+    const choice = e.target.closest('[data-supply-kind]');
+    const back = e.target.closest('[data-supply-back]');
+    const item = e.target.closest('[data-item]');
+    if (!choice && !back && !item) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const panel = $('#sub .supply-panel');
+    if (panel) panel.classList.add('supply-fade-out');
+    if (choice) {
+      const nextKind = choice.dataset.supplyKind;
+      setTimeout(() => { supplyKind = nextKind; supplyView = 'tools'; drawDock(); }, 170);
+    } else if (back) {
+      setTimeout(() => { supplyKind = ''; supplyView = 'choose'; drawDock(); }, 170);
+    } else if (item) {
+      const selected = visibleSupplyItems[Number(item.dataset.item)];
+      if (selected) {
+        Sound.play('tick');
+        setTool({ ...selected }, supplyIndex());
+      }
+    }
+  }, true);
+}
