@@ -70,6 +70,8 @@ ART.swat.fn = function (V, l) {
   for (let k = 0; k < 3 + l; k++) { V.car(6 + k * 12, 56, 0, 0x22303a); V.box(7 + k * 12, 57, 3, 1, 1, 1, 0x3f7fff); V.box(10 + k * 12, 57, 3, 1, 1, 1, 0xff4030); }
   for (const [x, y] of [[6, 6], [56, 6], [6, 26], [56, 26]]) V.box(x, y, H, 4, 4, 6, 0x9aa6ac);
 };
+// Keep the simulation footprint in sync with the expanded 4x4 SWAT sprite.
+DEFS[T.swat].s = ART.swat.s;
 const LANDMARKS = [
   { id: 'bigpolice', name: 'Police Citadel', cat: 'civic', cost: 120000, up: 2200, use: 12, svc: ['police', [42, 55, 70]], reqLv: 12, desc: 'World-scale HQ. Huge security coverage and emergency response' },
   { id: 'bigfire', name: 'Central Fire Command', cat: 'civic', cost: 95000, up: 1800, use: 10, svc: ['fire', [42, 55, 70]], reqLv: 10, desc: 'World-scale fire command. Answers fires fast' },
