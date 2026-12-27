@@ -11908,7 +11908,7 @@ drawDock = function () {
     head.insertAdjacentHTML('beforeend', `<div class="ints"><span>${t('intensity')}</span>${[1, 2, 3, 4].map(k => {
       return `<button data-int="${k}" aria-pressed="${City.intensity === k}">${t('int.' + k)}</button>`;
     }).join('')}</div>`);
-    head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; if (+b.dataset.int === 4 && !Light.edReady && !City.w.sandbox) return edBlocked(); setIntensity(+b.dataset.int); });
+    head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; setIntensity(+b.dataset.int); });
   }
 };
 const plan3 = plan;
