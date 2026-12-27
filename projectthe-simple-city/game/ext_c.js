@@ -60,7 +60,13 @@ drawDock = function () {
 };
 toggleCat = function (i) { if (!CATS[i]) return; Sound.play('tick'); openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
 const setTool0 = setTool;
-setTool = function (tt, cat = -1) { setTool0(tt, cat); if (tt.k !== 'inspect' && (innerWidth <= 760 || tt.k === 'disaster')) City.drawer = false; drawDock(); };
+setTool = function (nextTool, cat = -1) {
+  const drawerWasOpen = !!City.drawer;
+  setTool0(nextTool, cat);
+  if (nextTool.k !== 'inspect' && (innerWidth <= 760 || nextTool.k === 'disaster')) City.drawer = false;
+  // The core setter already redraws once; redraw again only when the drawer must close.
+  if (drawerWasOpen !== !!City.drawer) drawDock();
+};
 const closeTools0 = closeTools;
 closeTools = function () { closeTools0(); City.drawer = false; for (const s of ['#demand', '#lightwin']) $(s).hidden = true; };
 function toggleDrawer() { if (City.drawer && openCat >= 0) City.drawer = false; else { City.drawer = true; if (openCat < 0) openCat = 0; } Sound.play('tick'); drawDock(); }
