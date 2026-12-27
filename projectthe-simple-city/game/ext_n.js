@@ -204,7 +204,7 @@ for (const d of [
     sub.innerHTML = `
       <div class="supply-panel supply-fade-in">
         <div class="supply-heading supply-tools-heading">
-          <button class="btn supply-back" data-supply-back>${icon('back', 1.5)}<span>Back</span></button>
+          <button class="btn supply-back" data-supply-back>← <span>Back</span></button>
           <b>${title}</b>
           <span>${visibleSupplyItems.length} tools</span>
         </div>
