@@ -1343,6 +1343,20 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
 .item:hover .ico, .cat:hover .ico, .btn:hover .ico { transform: scale(1.12); }
 .trackbox { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--lo); }
 .trackbox b { font-weight: 400; }
+
+/* Stable build drawer: category changes do not resize or shift the panel. */
+#drawer { box-sizing:border-box; width:min(920px,calc(100vw - 12px)); height:260px; min-height:260px; max-height:260px; }
+#cats { flex:0 0 168px; min-height:0; }
+#sub { min-width:0; min-height:0; overflow:hidden; }
+#items { min-height:0; min-width:0; overflow-x:auto; overflow-y:hidden; }
+.item { min-height:190px; }
+.item .pic { height:66px; min-height:66px; }
+@media (max-width:760px) {
+  #drawer { width:calc(100vw - 12px); height:230px; min-height:230px; max-height:230px; }
+  #cats { flex-basis:118px; }
+  #cats .cat { font-size:15px; }
+  .item { width:112px; min-height:172px; }
+}
 </style>
   </head>
   <body>
@@ -3697,13 +3711,17 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
         c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.out.buffer), r.W, r.H), 0, 0);
         return (iconCache[name] = { url: c.toDataURL(), w: r.W, h: r.H });
       }
+      // Keep UI pixel-art slots empty until the custom Pixel icon set is supplied.
+      const UI_PIXEL_ASSETS_ENABLED = false;
       let icon = (name, s = 2) => {
+        if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const i = iconURL(name);
         return `<img class="px" src="${i.url}" width="${i.w * s}" height="${i.h * s}" alt="">`;
       };
       /** Building sprite as an <img>, cropped to its opaque pixels. */
       const thumbCache = {};
       function thumb(sp, maxW = 64, maxH = 52) {
+        if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const key = sp.x + ',' + sp.y + ',' + maxW + ',' + maxH;
         if (thumbCache[key]) return thumbCache[key];
         const c = document.createElement('canvas');
@@ -10442,7 +10460,7 @@ function drawRadiationSmoke(now, z, ox, oy) {
 Disaster.tornado = function (w, x, y) {
   const a = Math.random() * 6.28;
   City.storm = {
-    x, y, a, speed: 3.4, turn: 0, tt: 0, life: 14.5, last: performance.now(), w,
+    x, y, a, speed: 3.4, turn: 0, t: 0, life: 14.5, last: performance.now(), w,
     trail: [], debris: Array.from({ length: 22 }, (_, i) => ({ ang: i * 0.6, r: 0.6 + (i % 5) * 0.55, h: (i * 5) % 42, sp: 5.5 + (i % 4) * 1.8, c: ['#6b5038', '#9a8470', '#4f8a3c', '#c9553b', '#3a3a3a'][i % 5] }))
   };
   City.disasterUntil = performance.now() + 15000;
@@ -11874,16 +11892,7 @@ disCat.items = DISASTERS.map(d => ({ k: 'disaster', t: d[0] })).concat([{ k: 'ac
 ICONS.rain = 'rain'; ICONS.wave = 'wave';
 
 /* ---------- panels: intensity, ED progress, localised cards ---------- */
-const itemCard1 = itemCard;
-itemCard = function (it, i) {
-  if (it.k === 'disaster') {
-    const locked = it.t === 'atom' && !Light.edReady && !City.w.sandbox;
-    const html = itemCard1(it, i);
-    if (!locked) return html.replace(/<b>[^<]*<\/b>/, `<b>${esc(disName(it.t))}</b>`);
-    return `<button class="item locked" data-item="${i}" aria-pressed="false" disabled><div class="pic">${thumbOf(it)}<span class="lock">${icon('padlock', 2)}</span></div><b>${esc(disName(it.t))}</b><em>ED</em><small class="req">${fmt(Light.earned)} / 4,000 ⚡</small></button>`;
-  }
-  return itemCard1(it, i);
-};
+// Disasters are available without Lighting/ED currency requirements.
 const thumbOf0 = thumbOf;
 thumbOf = function (it) {
   if (it.k === 'disaster') return icon({ atom: 'atom', fire: 'fire', quake: 'quake', tornado: 'tornado', meteor: 'meteor', storm: 'rain', tsunami: 'wave' }[it.t] || 'warn', 4);
@@ -11897,8 +11906,7 @@ drawDock = function () {
   const head = sub.querySelector('#subhead');
   if (head && !head.querySelector('.ints')) {
     head.insertAdjacentHTML('beforeend', `<div class="ints"><span>${t('intensity')}</span>${[1, 2, 3, 4].map(k => {
-      const lock = k === 4 && !Light.edReady && !City.w.sandbox;
-      return `<button data-int="${k}" aria-pressed="${City.intensity === k}" ${lock ? 'disabled title="ED: 4,000 ⚡"' : ''}>${lock ? icon('padlock', 1) : ''}${t('int.' + k)}</button>`;
+      return `<button data-int="${k}" aria-pressed="${City.intensity === k}">${t('int.' + k)}</button>`;
     }).join('')}</div>`);
     head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; if (+b.dataset.int === 4 && !Light.edReady && !City.w.sandbox) return edBlocked(); setIntensity(+b.dataset.int); });
   }
@@ -11908,19 +11916,13 @@ plan = function (a, b) {
   const p = plan3(a, b);
   if (tool.k === 'disaster') {
     const I = City.intensity;
-    if ((tool.t === 'atom' || City.intensity === 4) && !Light.edReady && !City.w.sandbox) return { tiles: [], jobs: [], cost: 0, n: 0, text: '', bad: t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)) };
     p.text = `${disName(tool.t)} · ${t('int.' + I)}`;
     if (tool.t === 'tsunami') p.text += ` · ~${(3 + 27 * clamp(0.28 + INT_K[I] * 0.42, 0.2, 1.3)).toFixed(0)} m wave`;
     if (tool.t === 'storm') p.text += ` · ${14 + I * 7}s`;
   }
   return p;
 };
-const applyDis0 = apply;
-apply = function (a, b) {
-  if (tool.k === 'disaster' && tool.t === 'atom' && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  if (tool.k === 'disaster' && City.intensity === 4 && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  applyDis0(a, b);
-};
+// Disaster placement has zero currency cost; keep it independent of Lighting/ED balance.
 
 /* ---------- inspector: education tier, dispatch, ED progress ---------- */
 const drawInspector1 = drawInspector;
@@ -12035,8 +12037,16 @@ for (const d of LANDMARKS) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t
 DEFS[T.swat].svc = ['police', [34, 44, 56]];
 DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police stations and it answers emergencies';
 {
-  const svc = CATS.find(c => c.id === 'civic');
-  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] }));
+  const at = CATS.findIndex(c => c.id === 'civic');
+  const make = (id, name, color, ids, hint) => ({ id, name, full: name, color, hint, items: ids.map(id => ({ k: 'build', t: T[id] })) });
+  const groups = [
+    make('education', 'Education', '#e5b85c', ['kinder', 'school', 'highschool', 'univ', 'academy'], 'Kindergarten, schools, university and academy.'),
+    make('police', 'Police & Security', '#5d8fbd', ['police', 'bigpolice', 'swat'], 'Police stations and SWAT headquarters.'),
+    make('fire', 'Fire & Rescue', '#d96b54', ['fire', 'bigfire'], 'Fire stations and central fire command.'),
+    make('medical', 'Medical', '#68a9a0', ['clinic', 'hospital', 'bighospital'], 'Clinics and hospitals.'),
+    make('civic', 'Parks & Civic', '#76a85e', ['park', 'bigpark', 'plaza'], 'Parks and public spaces.')
+  ];
+  if (at >= 0) CATS.splice(at, 1, ...groups);
 }
 
 /* ---------- garbage trucks and trash ---------- */
