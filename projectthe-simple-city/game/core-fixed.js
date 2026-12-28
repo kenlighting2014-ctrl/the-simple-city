@@ -6718,7 +6718,7 @@ if (r > 1 && (terr[i] & 7 | 1) !== 3 && (x + y) % 3 === 0) drawLamp(g, w, x, y, 
           if (!b) return;
           Sound.play('tick');
           const it = CATS[openCat].items[+b.dataset.item];
-          setTool(sameTool(it, tool) && it.k !== 'inspect' ? { k: 'inspect' } : { ...it });
+          if (!sameTool(it, tool)) setTool({ ...it });
         });
         on('#speed', (e) => {
           const b = hit(e, '[data-speed]');
