@@ -17,7 +17,7 @@ Object.assign(ICONS, {
   medical: ['...rrrr...', '..rrrrrr..', 'rrrrrrrrrr', 'rrrrrrrrrr', '...rrrr...', '...rrrr...'],
   civic: ['...ggg...', '..ggggg..', '.ggggggg.', '..nn.nn..', '..nn.nn..', '.nnn.nnn.'],
   firedept: ['...rrrr...', '..rrrrrr..', '.rwwrrwwr.', '.rrrrrrrr.', '..rrrrrr..', '...r..r...'],
-  decoicon: ['...ggg...', '..gGGGg..', '.gGGGGGg.', '..gGGGg..', '...nnn...']);
+  decoicon: ['...ggg...', '..gGGGg..', '.gGGGGGg.', '..gGGGg..', '...nnn...'],
 });
 Object.assign(TOOLINFO, { dezone: ['Dezone', 'close', 'Drag over empty zone tiles to clear them.'], up: ['Upgrade', 'up', 'Raises roads, plants and services a level. Homes and businesses upgrade themselves.'] });
 const premiumDefs = () => DEFS.filter(d => d && d.premium && !ZONE_OF[d.id]).map(d => ({ k: 'build', t: d.t }));
