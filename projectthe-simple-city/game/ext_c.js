@@ -11,7 +11,13 @@ Object.assign(ICONS, {
   meteor: ['.......oy', '......oyy', '.....oy..', '..kkkoy..', '.kSSsk...', 'kSSSsSk..', 'kSsSSSk..', '.kSSSk...', '..kkk....'],
   zones: ['gggg.bbbb', 'gggg.bbbb', 'gggg.bbbb', '.........', 'yyyy.cccc', 'yyyy.cccc', 'yyyy.cccc'],
   tree: ['...gg....', '..gGgg...', '.gGGGgg..', '.gGGgGg..', '..gGgg...', '...nn....', '...nn....', '..nnnn...'],
-  lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk']
+  lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk'],
+  education: ['..bbbb...', '.bwwwwb..', 'bwwyywwb.', 'bwwyywwb.', 'bwwwwwwb.', 'bbbbb bbb', '..b..b...', '..bbbbb..'],
+  police: ['...bbbb...', '..bwwwwb..', '.bwwyywwb.', '.bwwwwwwb.', '..bwwwwb..', '...bwwb...', '..bbbbbbb..'],
+  medical: ['...rrrr...', '..rrrrrr..', 'rrrrrrrrrr', 'rrrrrrrrrr', '...rrrr...', '...rrrr...'],
+  civic: ['...ggg...', '..ggggg..', '.ggggggg.', '..nn.nn..', '..nn.nn..', '.nnn.nnn.'],
+  firedept: ['...rrrr...', '..rrrrrr..', '.rwwrrwwr.', '.rrrrrrrr.', '..rrrrrr..', '...r..r...'],
+  decoicon: ['...ggg...', '..gGGGg..', '.gGGGGGg.', '..gGGGg..', '...nnn...']);
 });
 Object.assign(TOOLINFO, { dezone: ['Dezone', 'close', 'Drag over empty zone tiles to clear them.'], up: ['Upgrade', 'up', 'Raises roads, plants and services a level. Homes and businesses upgrade themselves.'] });
 const premiumDefs = () => DEFS.filter(d => d && d.premium && !ZONE_OF[d.id]).map(d => ({ k: 'build', t: d.t }));
@@ -52,7 +58,7 @@ function toolLabel() { const current = tool; if (!current || current.k === 'insp
 drawDock = function () {
   if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
   const lab = toolLabel(), bt = $('#bTool'); bt.hidden = !lab; if (lab) bt.innerHTML = `<span>${esc(lab)}</span>${icon('close', 1.5)}`; $('#bDoze').setAttribute('aria-pressed', tool.k === 'doze');
-  if (!open) return; const vis = CATS.map((c, i) => ({ c, i }));
+  if (!open) return; $('#sub').hidden = false; const vis = CATS.map((c, i) => ({ c, i }));
   $('#cats').innerHTML = vis.map(({ c, i }) => `<button class="cat" style="--k:${c.color}" data-cat="${i}" aria-expanded="${i === openCat}" title="${esc(c.full || c.name)} (${i + 1})">${catPic(c)}<span>${esc(c.name)}</span>${c.premium && !Light.premium && !City.w.sandbox ? icon('lock', 1.5) : ''}</button>`).join('');
   const c = CATS[openCat], keep = $('#items')?.scrollLeft || 0; if (!c) return; const act = c.items.find(i => sameTool(i, tool));
   const hint = act ? (act.k === 'build' ? dName(DEFS[act.t]) + '. ' + (DEFS[act.t].drag ? t('plan.drag') : t('plan.tap')) : act.k === 'zone' ? t('tool.dezone.h') : t('tool.' + act.k + '.h') || c.hint) : c.premium && !Light.premium && !City.w.sandbox ? `Premium Mode unlocks at ${Light.NEED} ⚡. You have ${Light.bal} ⚡.` : c.hint;
