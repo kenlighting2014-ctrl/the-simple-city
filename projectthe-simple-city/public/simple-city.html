@@ -9224,7 +9224,7 @@ const setTool0 = setTool;
 setTool = function (nextTool, cat = -1) {
   const drawerWasOpen = !!City.drawer;
   setTool0(nextTool, cat);
-  if (nextTool.k !== 'inspect' && (innerWidth <= 760 || nextTool.k === 'disaster')) City.drawer = false;
+  if (nextTool.k !== 'inspect' && innerWidth <= 760) City.drawer = false;
   // The core setter already redraws once; redraw again only when the drawer must close.
   if (drawerWasOpen !== !!City.drawer) drawDock();
 };
@@ -12195,7 +12195,7 @@ for (const d of [
     const panel=$('#sub .supply-panel'); if(panel) panel.classList.add('supply-fade-out');
     if(choice) { const next=choice.dataset.supplyKind; setTimeout(()=>{supplyKind=next;supplyView='tools';drawDock();},170); }
     else if(back) setTimeout(()=>{supplyKind='';supplyView='choose';drawDock();},170);
-    else { const selected=visibleSupplyItems[Number(item.dataset.item)]; if(selected){Sound.play('tick');setTool({...selected},supplyIndex());} }
+    else { const selected=visibleSupplyItems[Number(item.dataset.item)]; if(selected){Sound.play('tick');const same=tool.k===selected.k&&tool.t===selected.t;setTool(same?{k:'inspect'}:{...selected},supplyIndex());} }
   }, true);
 }
 
