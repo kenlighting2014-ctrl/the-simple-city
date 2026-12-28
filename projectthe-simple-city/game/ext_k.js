@@ -174,7 +174,7 @@ drawMenu = function () {
   $('#menu').innerHTML = `<div class="bar"><b>${esc(City.w.meta.name)}</b><button class="x" data-shut="menu" aria-label="Close">${icon('close')}</button></div><div class="col"><button class="btn go" data-m="map"><span>${icon('globe')}</span>${t('menu.map')}</button><button class="btn" data-m="regions"><span>${icon('folder')}</span>${t('menu.regions')}</button><button class="btn" data-m="save"><span>${icon('save')}</span>${t('menu.save')}</button><button class="btn" data-m="report"><span>${icon('coin')}</span>${t('menu.report')}</button><button class="btn" data-m="settings"><span>${icon('gear')}</span>${t('menu.settings')}</button><button class="btn" data-m="help"><span>${icon('help')}</span>${t('menu.help')}</button></div>`;
 };
 const catPic0 = catPic;
-catPic = c => c.icon ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : '';
+catPic = c => c.icon && ICONS[c.icon] ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : icon('warn', 1.9);
 const drawDock1 = drawDock;
 drawDock = function () {
   drawDock1();
