@@ -63,7 +63,7 @@ const setTool0 = setTool;
 setTool = function (nextTool, cat = -1) {
   const drawerWasOpen = !!City.drawer;
   setTool0(nextTool, cat);
-  if (nextTool.k !== 'inspect' && (innerWidth <= 760 || nextTool.k === 'disaster')) City.drawer = false;
+  if (nextTool.k !== 'inspect' && innerWidth <= 760) City.drawer = false;
   // The core setter already redraws once; redraw again only when the drawer must close.
   if (drawerWasOpen !== !!City.drawer) drawDock();
 };
