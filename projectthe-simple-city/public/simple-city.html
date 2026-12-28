@@ -1399,6 +1399,8 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
 
 
 /* ---------- Final category sidebar layout: vertical, never horizontal ---------- */
+/* The flex layout must not override the native hidden attribute. */
+#drawer[hidden] { display: none !important; }
 #drawer {
   display: flex !important;
   flex-direction: row !important;
@@ -9186,7 +9188,7 @@ CATS.splice(0, CATS.length,
   { id: 'tools', name: 'Tools', color: '#b7a5e0', icon: 'lens', hint: '', items: [{ k: 'inspect' }, { k: 'doze' }, { k: 'up' }] },
   { id: 'premium', name: 'Premium', color: '#5cc0e8', icon: 'bolt', hint: 'Exclusive power for mayors with 130 ⚡. Citizens also raise Sky Towers in dense commercial zones.', items: premiumDefs(), premium: 1 }
 );
-let catPic = c => c.icon ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+let catPic = c => c.icon ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : '';
 function thumbOf(it) {
   if (it.k === 'zone') return thumb(Spr.zone[it.t], 64, 40); if (it.k === 'road') return thumb(Spr.road[it.t][5], 64, 40); if (it.k === 'deco') return thumb(Spr.deco[it.t][0], 64, 56);
   if (it.k === 'build') { const d = DEFS[it.t]; return thumb(Spr.b[d.id][d.id === 'wind' ? 0 : 1][0], 104, 52); }
@@ -9228,7 +9230,7 @@ setTool = function (nextTool, cat = -1) {
 };
 const closeTools0 = closeTools;
 closeTools = function () { closeTools0(); City.drawer = false; for (const s of ['#demand', '#lightwin']) $(s).hidden = true; };
-function toggleDrawer() { if (City.drawer && openCat >= 0) { City.drawer = false; if (tool.k !== 'inspect') setTool({ k: 'inspect' }); else drawDock(); } else { City.drawer = true; if (openCat < 0) openCat = 0; drawDock(); } Sound.play('tick'); }
+function toggleDrawer() { const dr = $('#drawer'); const isOpen = !!dr && !dr.hidden; City.drawer = !isOpen; if (City.drawer && openCat < 0) openCat = 0; drawDock(); Sound.play('tick'); }
 
 /* ---------- demand meter and Lighting panels ---------- */
 function drawDemand() {
@@ -11381,7 +11383,7 @@ const ZKEY = ['', 'zone.res', 'zone.dres', 'zone.com', 'zone.dcom', 'zone.ind', 
 const zoneName = t2 => t(ZKEY[t2] || 'zone.res');
 const diffName = m => t('diff.' + m);
 const disName = id => t('dis.' + id) || id;
-const catName = c => t('cat.' + c.id) || c.full || c.name;
+const catName = c => { const key = 'cat.' + c.id, value = t(key); return value && value !== key ? value : (c.full || c.name); };
 
 /* =====================================================================
    33. SETTINGS PANEL: time mode, language, audio
@@ -11462,7 +11464,7 @@ drawMenu = function () {
   $('#menu').innerHTML = `<div class="bar"><b>${esc(City.w.meta.name)}</b><button class="x" data-shut="menu" aria-label="Close">${icon('close')}</button></div><div class="col"><button class="btn go" data-m="map"><span>${icon('globe')}</span>${t('menu.map')}</button><button class="btn" data-m="regions"><span>${icon('folder')}</span>${t('menu.regions')}</button><button class="btn" data-m="save"><span>${icon('save')}</span>${t('menu.save')}</button><button class="btn" data-m="report"><span>${icon('coin')}</span>${t('menu.report')}</button><button class="btn" data-m="settings"><span>${icon('gear')}</span>${t('menu.settings')}</button><button class="btn" data-m="help"><span>${icon('help')}</span>${t('menu.help')}</button></div>`;
 };
 const catPic0 = catPic;
-catPic = c => c.icon ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+catPic = c => c.icon ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : '';
 const drawDock1 = drawDock;
 drawDock = function () {
   drawDock1();
@@ -12224,6 +12226,10 @@ Object.assign(I18N, {
   "cat.roads": "Roads",
   "cat.supply": "Supply",
   "cat.civic": "Services",
+  "cat.education": "Education",
+  "cat.police": "Police & Security",
+  "cat.fire": "Fire & Rescue",
+  "cat.medical": "Medical",
   "cat.deco": "Decorations",
   "cat.dis": "Disasters",
   "cat.tools": "Tools",
@@ -12706,7 +12712,11 @@ Object.assign(I18N, {
   "cat.zones": "Phân khu",
   "cat.roads": "Đường",
   "cat.supply": "Tiện ích",
-  "cat.civic": "Dịch vụ",
+  "cat.civic": "Công viên & Công cộng",
+  "cat.education": "Giáo dục",
+  "cat.police": "Cảnh sát & An ninh",
+  "cat.fire": "Cứu hỏa & Cứu nạn",
+  "cat.medical": "Y tế",
   "cat.deco": "Trang trí",
   "cat.dis": "Thảm hoạ",
   "cat.tools": "Công cụ",
