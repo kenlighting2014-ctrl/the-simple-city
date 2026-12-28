@@ -27,7 +27,7 @@ CATS.splice(0, CATS.length,
   { id: 'tools', name: 'Tools', color: '#b7a5e0', icon: 'lens', hint: '', items: [{ k: 'inspect' }, { k: 'doze' }, { k: 'up' }] },
   { id: 'premium', name: 'Premium', color: '#5cc0e8', icon: 'bolt', hint: 'Exclusive power for mayors with 130 ⚡. Citizens also raise Sky Towers in dense commercial zones.', items: premiumDefs(), premium: 1 }
 );
-let catPic = c => c.icon ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+let catPic = c => c.icon ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : '';
 function thumbOf(it) {
   if (it.k === 'zone') return thumb(Spr.zone[it.t], 64, 40); if (it.k === 'road') return thumb(Spr.road[it.t][5], 64, 40); if (it.k === 'deco') return thumb(Spr.deco[it.t][0], 64, 56);
   if (it.k === 'build') { const d = DEFS[it.t]; return thumb(Spr.b[d.id][d.id === 'wind' ? 0 : 1][0], 104, 52); }
@@ -69,7 +69,7 @@ setTool = function (nextTool, cat = -1) {
 };
 const closeTools0 = closeTools;
 closeTools = function () { closeTools0(); City.drawer = false; for (const s of ['#demand', '#lightwin']) $(s).hidden = true; };
-function toggleDrawer() { if (City.drawer && openCat >= 0) { City.drawer = false; if (tool.k !== 'inspect') setTool({ k: 'inspect' }); else drawDock(); } else { City.drawer = true; if (openCat < 0) openCat = 0; drawDock(); } Sound.play('tick'); }
+function toggleDrawer() { const dr = $('#drawer'); const isOpen = !!dr && !dr.hidden; City.drawer = !isOpen; if (City.drawer && openCat < 0) openCat = 0; drawDock(); Sound.play('tick'); }
 
 /* ---------- demand meter and Lighting panels ---------- */
 function drawDemand() {
