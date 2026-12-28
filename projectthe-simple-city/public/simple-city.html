@@ -1471,6 +1471,8 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
 
 
 /* ---------- Final category sidebar layout: vertical, never horizontal ---------- */
+/* Respect the native hidden state when Build is closed. */
+#drawer[hidden] { display: none !important; }
 #drawer {
   display: flex !important;
   flex-direction: row !important;
@@ -1499,10 +1501,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
   min-width: 0;
   white-space: normal;
 }
-#cats .cat .px,
-#cats .cat .ico,
-#cats .cat svg,
-#cats .cat img { display: none !important; }
+/* Keep category Pixel Art icons visible. */
 #sub { flex: 1 1 0; min-width: 0; }
 #items { overflow-x: hidden !important; overflow-y: auto !important; flex-wrap: wrap; }
 @media (max-width: 760px) {
