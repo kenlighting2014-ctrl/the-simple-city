@@ -8387,7 +8387,7 @@ if (r > 1 && (terr[i] & 7 | 1) !== 3 && (x + y) % 3 === 0) drawLamp(g, w, x, y, 
           if (!b) return;
           Sound.play('tick');
           const it = CATS[openCat].items[+b.dataset.item];
-          setTool(sameTool(it, tool) && it.k !== 'inspect' ? { k: 'inspect' } : { ...it });
+          if (!sameTool(it, tool)) setTool({ ...it });
         });
         on('#speed', (e) => {
           const b = hit(e, '[data-speed]');
@@ -9213,7 +9213,7 @@ function toolLabel() { const current = tool; if (!current || current.k === 'insp
 drawDock = function () {
   if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
   const lab = toolLabel(), bt = $('#bTool'); bt.hidden = !lab; if (lab) bt.innerHTML = `<span>${esc(lab)}</span>${icon('close', 1.5)}`; $('#bDoze').setAttribute('aria-pressed', tool.k === 'doze');
-  if (!open) return; const vis = CATS.map((c, i) => ({ c, i }));
+  if (!open) return; $('#sub').hidden = false; const vis = CATS.map((c, i) => ({ c, i }));
   $('#cats').innerHTML = vis.map(({ c, i }) => `<button class="cat" style="--k:${c.color}" data-cat="${i}" aria-expanded="${i === openCat}" title="${esc(c.full || c.name)} (${i + 1})">${catPic(c)}<span>${esc(c.name)}</span>${c.premium && !Light.premium && !City.w.sandbox ? icon('lock', 1.5) : ''}</button>`).join('');
   const c = CATS[openCat], keep = $('#items')?.scrollLeft || 0; if (!c) return; const act = c.items.find(i => sameTool(i, tool));
   const hint = act ? (act.k === 'build' ? dName(DEFS[act.t]) + '. ' + (DEFS[act.t].drag ? t('plan.drag') : t('plan.tap')) : act.k === 'zone' ? t('tool.dezone.h') : t('tool.' + act.k + '.h') || c.hint) : c.premium && !Light.premium && !City.w.sandbox ? `Premium Mode unlocks at ${Light.NEED} ⚡. You have ${Light.bal} ⚡.` : c.hint;
@@ -12071,7 +12071,7 @@ DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police sta
     make('medical', 'Medical', '#68a9a0', ['clinic', 'hospital', 'bighospital'], 'Clinics and hospitals.'),
     make('civic', 'Parks & Civic', '#76a85e', ['park', 'bigpark', 'plaza'], 'Parks and public spaces.')
   ];
-  if (at >= 0) CATS.splice(at, 1, ...groups);
+  if (at >= 0) { CATS.splice(at, 1, ...groups); const px = { education: 'education', police: 'police', fire: 'firedept', medical: 'medical', civic: 'civic' }; for (const c of groups) c.icon = px[c.id]; }
 }
 
 /* ---------- garbage trucks and trash ---------- */
@@ -12195,7 +12195,7 @@ for (const d of [
     const panel=$('#sub .supply-panel'); if(panel) panel.classList.add('supply-fade-out');
     if(choice) { const next=choice.dataset.supplyKind; setTimeout(()=>{supplyKind=next;supplyView='tools';drawDock();},170); }
     else if(back) setTimeout(()=>{supplyKind='';supplyView='choose';drawDock();},170);
-    else { const selected=visibleSupplyItems[Number(item.dataset.item)]; if(selected){Sound.play('tick');const same=tool.k===selected.k&&tool.t===selected.t;setTool(same?{k:'inspect'}:{...selected},supplyIndex());} }
+    else { const selected=visibleSupplyItems[Number(item.dataset.item)]; if(selected){Sound.play('tick');if(!(tool.k===selected.k&&tool.t===selected.t))setTool({...selected},supplyIndex());} }
   }, true);
 }
 
