@@ -249,7 +249,7 @@ for (const d of [
       const selected = visibleSupplyItems[Number(item.dataset.item)];
       if (selected) {
         Sound.play('tick');
-        setTool({ ...selected }, supplyIndex());
+        const same = tool.k === selected.k && tool.t === selected.t; setTool(same ? { k: 'inspect' } : { ...selected }, supplyIndex());
       }
     }
   }, true);
