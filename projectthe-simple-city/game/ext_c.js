@@ -12,7 +12,7 @@ Object.assign(ICONS, {
   zones: ['gggg.bbbb', 'gggg.bbbb', 'gggg.bbbb', '.........', 'yyyy.cccc', 'yyyy.cccc', 'yyyy.cccc'],
   tree: ['...gg....', '..gGgg...', '.gGGGgg..', '.gGGgGg..', '..gGgg...', '...nn....', '...nn....', '..nnnn...'],
   lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk'],
-  education: ['..bbbb...', '.bwwwwb..', 'bwwyywwb.', 'bwwyywwb.', 'bwwwwwwb.', 'bbbbb bbb', '..b..b...', '..bbbbb..'],
+  education: ['..bbbb...', '.bwwwwb..', 'bwwyywwb.', 'bwwyywwb.', 'bwwwwwwb.', 'bbbbbbbbb', '..b..b...', '..bbbbb..'],
   police: ['...bbbb...', '..bwwwwb..', '.bwwyywwb.', '.bwwwwwwb.', '..bwwwwb..', '...bwwb...', '..bbbbbbb..'],
   medical: ['...rrrr...', '..rrrrrr..', 'rrrrrrrrrr', 'rrrrrrrrrr', '...rrrr...', '...rrrr...'],
   civic: ['...ggg...', '..ggggg..', '.ggggggg.', '..nn.nn..', '..nn.nn..', '.nnn.nnn.'],
