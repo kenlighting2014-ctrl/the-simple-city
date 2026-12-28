@@ -90,7 +90,7 @@ DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police sta
     make('medical', 'Medical', '#68a9a0', ['clinic', 'hospital', 'bighospital'], 'Clinics and hospitals.'),
     make('civic', 'Parks & Civic', '#76a85e', ['park', 'bigpark', 'plaza'], 'Parks and public spaces.')
   ];
-  if (at >= 0) CATS.splice(at, 1, ...groups);
+  if (at >= 0) { CATS.splice(at, 1, ...groups); const px = { education: 'education', police: 'police', fire: 'firedept', medical: 'medical', civic: 'civic' }; for (const c of groups) c.icon = px[c.id]; }
 }
 
 /* ---------- garbage trucks and trash ---------- */
