@@ -2146,13 +2146,17 @@
         c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.out.buffer), r.W, r.H), 0, 0);
         return (iconCache[name] = { url: c.toDataURL(), w: r.W, h: r.H });
       }
+      // Keep pixel-art icons and building thumbnails enabled.
+      const UI_PIXEL_ASSETS_ENABLED = true;
       let icon = (name, s = 2) => {
+        if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const i = iconURL(name);
         return `<img class="px" src="${i.url}" width="${i.w * s}" height="${i.h * s}" alt="">`;
       };
       /** Building sprite as an <img>, cropped to its opaque pixels. */
       const thumbCache = {};
       function thumb(sp, maxW = 64, maxH = 52) {
+        if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const key = sp.x + ',' + sp.y + ',' + maxW + ',' + maxH;
         if (thumbCache[key]) return thumbCache[key];
         const c = document.createElement('canvas');
@@ -6714,7 +6718,7 @@ if (r > 1 && (terr[i] & 7 | 1) !== 3 && (x + y) % 3 === 0) drawLamp(g, w, x, y, 
           if (!b) return;
           Sound.play('tick');
           const it = CATS[openCat].items[+b.dataset.item];
-          setTool(sameTool(it, tool) && it.k !== 'inspect' ? { k: 'inspect' } : { ...it });
+          if (!sameTool(it, tool)) setTool({ ...it });
         });
         on('#speed', (e) => {
           const b = hit(e, '[data-speed]');

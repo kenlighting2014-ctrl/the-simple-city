@@ -70,6 +70,8 @@ ART.swat.fn = function (V, l) {
   for (let k = 0; k < 3 + l; k++) { V.car(6 + k * 12, 56, 0, 0x22303a); V.box(7 + k * 12, 57, 3, 1, 1, 1, 0x3f7fff); V.box(10 + k * 12, 57, 3, 1, 1, 1, 0xff4030); }
   for (const [x, y] of [[6, 6], [56, 6], [6, 26], [56, 26]]) V.box(x, y, H, 4, 4, 6, 0x9aa6ac);
 };
+// Keep the simulation footprint in sync with the expanded 4x4 SWAT sprite.
+DEFS[T.swat].s = ART.swat.s;
 const LANDMARKS = [
   { id: 'bigpolice', name: 'Police Citadel', cat: 'civic', cost: 120000, up: 2200, use: 12, svc: ['police', [42, 55, 70]], reqLv: 12, desc: 'World-scale HQ. Huge security coverage and emergency response' },
   { id: 'bigfire', name: 'Central Fire Command', cat: 'civic', cost: 95000, up: 1800, use: 10, svc: ['fire', [42, 55, 70]], reqLv: 10, desc: 'World-scale fire command. Answers fires fast' },
@@ -79,13 +81,20 @@ for (const d of LANDMARKS) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t
 DEFS[T.swat].svc = ['police', [34, 44, 56]];
 DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police stations and it answers emergencies';
 {
-  const svc = CATS.find(c => c.id === 'civic');
-  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }, { k: 'call', t: 'trash' }]);
+  const at = CATS.findIndex(c => c.id === 'civic');
+  const make = (id, name, color, ids, hint) => ({ id, name, full: name, color, hint, items: ids.map(id => ({ k: 'build', t: T[id] })) });
+  const groups = [
+    make('education', 'Education', '#e5b85c', ['kinder', 'school', 'highschool', 'univ', 'academy'], 'Kindergarten, schools, university and academy.'),
+    make('police', 'Police & Security', '#5d8fbd', ['police', 'bigpolice', 'swat'], 'Police stations and SWAT headquarters.'),
+    make('fire', 'Fire & Rescue', '#d96b54', ['fire', 'bigfire'], 'Fire stations and central fire command.'),
+    make('medical', 'Medical', '#68a9a0', ['clinic', 'hospital', 'bighospital'], 'Clinics and hospitals.'),
+    make('civic', 'Parks & Civic', '#76a85e', ['park', 'bigpark', 'plaza'], 'Parks and public spaces.')
+  ];
+  if (at >= 0) { CATS.splice(at, 1, ...groups); const px = { education: 'education', police: 'police', fire: 'firedept', medical: 'medical', civic: 'civic' }; for (const c of groups) c.icon = px[c.id]; }
 }
 
 /* ---------- garbage trucks and trash ---------- */
-// one more vehicle set, baked with the others in core (index 14)
-EMG.trash = { sprite: 14, from: ['swat', 'bigpolice', 'police', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital'], cost: 150, name: 'tool.trash', color: '#7fbf3f' };
+// Emergency dispatch is not implemented in this build; keep litter simulation only.
 Object.assign(ICONS, { trash2: '<path d="M4 7h16l-1.4 13.4H5.4z"/><path d="M9 7V4h6v3M10 11v6M14 11v6"/>' });
 // buildings slowly fill with trash; it shows as pollution and looks untidy
 {
@@ -119,18 +128,6 @@ drawObjects = function (w, now, z, ox, oy, x0, y0, x1, y1) {
     for (let k = 0; k < 6; k++) { const hx = hash2(b, k), c = [0xb0a080, 0x8a8f86, 0xc9c2a8, 0x7a6a4a][hx % 4]; g.fillStyle = css(c); g.fillRect(px + ((hx >> 3) % 14) * z - 7 * z, py + ((hx >> 6) % 6) * z, Math.max(2, z * 1.6), Math.max(2, z * 1.2)); }
   }
 };
-// trucks clear trash in a radius on arrival
-const arriveUnit0 = arriveUnit;
-arriveUnit = function (c) {
-  if (c.emg === 'trash') {
-    const w = City.w; let n = 0;
-    for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - c.x, w.by[b] - c.y) < 9 && w.trash) { if (w.trash[b] > 40) { w.trash[b] = Math.max(0, w.trash[b] - 320); n++; } }
-    w.fieldDirty = true; w.netDirty = true;
-    toast(n ? `Garbage truck collected from ${n} building${n > 1 ? 's' : ''}.` : 'No trash to collect here.');
-    floatText(c.x, c.y, '- trash', '#b8e07a'); Sound.play('doze'); return;
-  }
-  arriveUnit0(c);
-};
 // trash builds up over time and clears slowly on its own in rich areas
 const dayTick1 = dayTick;
 dayTick = function (w) {
@@ -161,4 +158,99 @@ for (const d of [
 {
   const deco = CATS.find(c => c.id === 'deco');
   deco.items = deco.items.concat(['planter', 'kiosk'].map(id => ({ k: 'build', t: T[id] })));
+}
+
+
+/* ---------- Supply picker: Electricity / Water sub-panels ---------- */
+{
+  let supplyView = 'choose';
+  let supplyKind = '';
+  let visibleSupplyItems = [];
+
+  const supplyIndex = () => CATS.findIndex(c => c.id === 'supply');
+  const supplyItems = kind => {
+    const cat = CATS[supplyIndex()];
+    return (cat?.items || []).filter(it => {
+      const d = it.k === 'build' ? DEFS[it.t] : null;
+      return d && d.cat === (kind === 'power' ? 'power' : 'water');
+    });
+  };
+  const drawDockBeforeSupply = drawDock;
+  drawDock = function () {
+    drawDockBeforeSupply();
+    const idx = supplyIndex();
+    if (!City.w || !City.drawer || openCat !== idx) return;
+    const sub = $('#sub');
+    if (!sub) return;
+
+    if (supplyView === 'choose') {
+      sub.innerHTML = `
+        <div class="supply-panel supply-fade-in">
+          <div class="supply-heading"><b>Choose a supply</b><span>Select the utility you want to build.</span></div>
+          <div class="supply-choices">
+            <button class="supply-choice power" data-supply-kind="power">
+              ${icon('bolt', 3)}<b>Electricity</b><small>Power plants and generators</small>
+            </button>
+            <button class="supply-choice water" data-supply-kind="water">
+              ${icon('drop', 3)}<b>Water</b><small>Towers, wells and water plants</small>
+            </button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    visibleSupplyItems = supplyItems(supplyKind);
+    const title = supplyKind === 'power' ? 'Electricity' : 'Water';
+    sub.innerHTML = `
+      <div class="supply-panel supply-fade-in">
+        <div class="supply-heading supply-tools-heading">
+          <button class="btn supply-back" data-supply-back>← <span>Back</span></button>
+          <b>${title}</b>
+          <span>${visibleSupplyItems.length} tools</span>
+        </div>
+        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => itemCard(it, i)).join('')}</div>
+      </div>`;
+  };
+
+  const cats = $('#cats');
+  cats?.addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    const idx = supplyIndex();
+    if (+b.dataset.cat === idx) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      supplyView = 'choose';
+      supplyKind = '';
+      toggleCat(idx);
+    } else {
+      supplyView = 'choose';
+      supplyKind = '';
+    }
+  }, true);
+
+  $('#sub')?.addEventListener('click', e => {
+    if (openCat !== supplyIndex()) return;
+    const choice = e.target.closest('[data-supply-kind]');
+    const back = e.target.closest('[data-supply-back]');
+    const item = e.target.closest('[data-item]');
+    if (!choice && !back && !item) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const panel = $('#sub .supply-panel');
+    if (panel) panel.classList.add('supply-fade-out');
+    if (choice) {
+      const nextKind = choice.dataset.supplyKind;
+      setTimeout(() => { supplyKind = nextKind; supplyView = 'tools'; drawDock(); }, 170);
+    } else if (back) {
+      setTimeout(() => { supplyKind = ''; supplyView = 'choose'; drawDock(); }, 170);
+    } else if (item) {
+      const selected = visibleSupplyItems[Number(item.dataset.item)];
+      if (selected) {
+        Sound.play('tick');
+        if (!(tool.k === selected.k && tool.t === selected.t)) setTool({ ...selected }, supplyIndex());
+      }
+    }
+  }, true);
 }

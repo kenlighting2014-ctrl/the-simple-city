@@ -89,7 +89,7 @@ Object.assign(Music, {
     if (name === this.playlistName && !instant) return;
     const k = 1 - this.active;
     this.load(k, name, 0);
-    if (instant) { this.targets[this.active] = 0; this.els[this.active].pause(); this.active = k; this.els[k].volume = 1; this.els[k].play().catch(() => {}); this.targets[k] = 1; }
+    if (instant) { this.targets[this.active] = 0; this.els[this.active].pause(); this.play(k, 0); }
     else this.play(k);
   },
   rampVols() {

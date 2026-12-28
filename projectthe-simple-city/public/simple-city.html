@@ -1257,7 +1257,7 @@
 .item.locked { opacity: 1; background: #b9c2be; } .item.locked .pic > .px { filter: grayscale(1) brightness(.62); } .item.locked b, .item.locked em { color: #56676a; }
 .item .lock { position: absolute; right: 0; bottom: 0; } .item .lock .px { filter: none; }
 .item small.req { color: #fff; background: #8a3a2c; padding: 2px 6px 3px; }
-#cats .cat .px { max-height: 28px; max-width: 40px; object-fit: contain; }
+#cats .cat .px { display: block !important; visibility: visible !important; opacity: 1 !important; flex: 0 0 auto !important; max-height: 28px; max-width: 40px; object-fit: contain; }
 /* ---------- saved regions ---------- */
 #regions { width: min(600px, calc(100vw - 20px)); }
 #rlist { list-style: none; padding: 10px; display: grid; gap: 8px; max-height: 60dvh; overflow: auto; }
@@ -1343,6 +1343,194 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
 .item:hover .ico, .cat:hover .ico, .btn:hover .ico { transform: scale(1.12); }
 .trackbox { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--lo); }
 .trackbox b { font-weight: 400; }
+
+/* Stable build drawer: category changes do not resize or shift the panel. */
+#drawer {
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 12px));
+  height: 260px;
+  min-height: 260px;
+  max-height: 260px;
+}
+#cats { flex: 0 0 168px; min-height: 0; }
+#sub { min-width: 0; min-height: 0; overflow: hidden; }
+#items { min-height: 0; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.item { min-height: 190px; }
+.item .pic { height: 66px; min-height: 66px; }
+@media (max-width: 760px) {
+  #drawer {
+    width: calc(100vw - 12px);
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+  #cats { flex-basis: 118px; }
+  #cats .cat { font-size: 15px; }
+  .item { width: 112px; min-height: 172px; }
+}
+
+
+/* ---------- Full-width build drawer and Supply transitions ---------- */
+#drawer {
+  width: min(calc(100vw - 24px), 1280px);
+  max-width: calc(100vw - 24px);
+  min-width: 0;
+}
+#cats {
+  width: 156px;
+  flex: 0 0 156px;
+  min-width: 0;
+}
+#sub { min-width: 0; }
+#items {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: min(28dvh, 230px);
+  padding: 2px;
+}
+#items .item { flex: 0 0 126px; }
+.supply-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  opacity: 1;
+  transform: translateY(0);
+}
+.supply-fade-in { animation: supplyFadeIn .2s ease-out both; }
+.supply-fade-out { animation: supplyFadeOut .17s ease-in both; pointer-events: none; }
+@keyframes supplyFadeIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes supplyFadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(5px); }
+}
+.supply-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 4px;
+  min-height: 34px;
+}
+.supply-heading b { font-size: 22px; font-weight: 400; }
+.supply-heading span { color: #40555a; }
+.supply-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.supply-choice {
+  min-height: 104px;
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+  padding: 12px 16px;
+  text-align: left;
+  background: #dbe2dc;
+  border: 2px solid var(--ink);
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #9aa8a4;
+}
+.supply-choice > .px { grid-row: 1 / span 2; }
+.supply-choice b { font-size: 24px; font-weight: 400; }
+.supply-choice small { font-size: 18px; color: #40555a; }
+.supply-choice:hover {
+  background: #f3f7f1;
+  transform: translateY(-2px);
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #9aa8a4, 0 3px 0 rgba(18,34,40,.2);
+}
+.supply-choice:active { transform: translateY(0); }
+.supply-tools-heading { justify-content: flex-start; }
+.supply-tools-heading > span { margin-left: auto; }
+.supply-back { min-height: 34px; padding: 2px 12px; font-size: 18px; }
+@media (max-width: 760px) {
+  #drawer {
+    width: calc(100vw - 12px);
+    max-width: calc(100vw - 12px);
+    max-height: 56dvh;
+  }
+  #cats { width: 112px; flex-basis: 112px; padding: 4px; }
+  #cats .cat { min-height: 40px; padding: 5px 5px 5px 8px; font-size: 16px; }
+  #cats .cat span { display: inline; white-space: normal; line-height: 1; }
+  #sub { padding: 6px; }
+  #items { max-height: 25dvh; gap: 4px; }
+  #items .item { flex-basis: 104px; width: 104px; }
+  .supply-choice { min-height: 88px; grid-template-columns: 34px 1fr; padding: 8px; column-gap: 6px; }
+  .supply-choice b { font-size: 20px; }
+  .supply-choice small { font-size: 16px; }
+  .supply-heading { flex-wrap: wrap; gap: 6px; }
+}
+
+
+/* ---------- Final category sidebar layout: vertical, never horizontal ---------- */
+/* Respect the native hidden state when Build is closed. */
+#drawer[hidden] { display: none !important; }
+#drawer {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch;
+  width: min(calc(100vw - 24px), 1280px);
+  max-width: calc(100vw - 24px);
+  min-width: 0;
+}
+#cats {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 156px !important;
+  width: 156px !important;
+  min-width: 0;
+  max-width: 156px;
+  max-height: inherit;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  flex-wrap: nowrap !important;
+  border-right: 2px solid var(--lo);
+  border-bottom: 0 !important;
+}
+#cats .cat {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0;
+  white-space: normal;
+}
+/* Keep category Pixel Art icons visible. */
+#sub { flex: 1 1 0; min-width: 0; }
+#items { overflow-x: hidden !important; overflow-y: auto !important; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  #drawer {
+    flex-direction: row !important;
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    max-height: 56dvh;
+    height: 230px;
+    min-height: 230px;
+  }
+  #cats {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    max-width: 112px;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-right: 2px solid var(--lo) !important;
+    border-bottom: 0 !important;
+  }
+  #cats .cat {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 38px;
+    font-size: 15px;
+  }
+  #sub { min-width: 0; padding: 6px; }
+}
 </style>
   </head>
   <body>
@@ -1352,7 +1540,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
     <section id="boot">
       <h1>The Simple City</h1>
       <div class="track" role="progressbar" aria-label="Loading"><i id="bootbar"></i></div>
-      <p id="boottext"><p id="boottext" data-i="boot.load"></p></p>
+      <p id="boottext" data-i="boot.load"></p>
     </section>
 
     <!-- World map -->
@@ -1365,7 +1553,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
         <button class="btn sq" data-ui="sound" aria-label="Sound" title="Sound (M)"></button>
         <button class="btn sq" data-ui="help" aria-label="How to play" title="How to play"></button>
       </div>
-      <p id="hint"><p id="hint"></p></p>
+      <p id="hint"></p>
       <div id="card" class="win" hidden></div>
     </section>
 
@@ -1448,7 +1636,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
           <button class="btn" id="reroll">New land</button>
         </div>
       </div>
-      <div class="cfoot"><button class="btn" data-close><button data-close data-i="dlg.cancel"></button><button class="btn go" id="found"><button class="btn go" id="found" data-i="dlg.found"></button></div>
+      <div class="cfoot"><button class="btn" data-close data-i="dlg.cancel"></button><button class="btn go" id="found" data-i="dlg.found"></button></div>
     </dialog>
 
     <dialog id="region" class="win">
@@ -1482,14 +1670,14 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
       </div>
       <div class="cfoot">
         <p id="rwarn" class="warn" hidden></p>
-        <button class="btn" data-close id="rcancel">Cancel</button><button class="btn go" id="rgo"><button class="btn go" id="rgo" data-i="dlg.create"></button>
+        <button class="btn" data-close id="rcancel">Cancel</button><button class="btn go" id="rgo" data-i="dlg.create"></button>
       </div>
     </dialog>
 
     <dialog id="regions" class="win">
       <div class="bar"><b data-i="reg.saved"></b><button class="x" data-close aria-label="Close"></button></div>
       <ul id="rlist"></ul>
-      <div class="cfoot"><button class="btn" data-close><button class="btn" data-close data-i="dlg.close"></button><button class="btn go" id="rnew"><button class="btn go" id="rnew" data-i="dlg.new"></button></div>
+      <div class="cfoot"><button class="btn" data-close data-i="dlg.close"></button><button class="btn go" id="rnew" data-i="dlg.new"></button></div>
     </dialog>
 
     <dialog id="settings" class="win">
@@ -1501,7 +1689,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
       <div class="bar"><b data-i="dlg.del"></b><button class="x" data-close aria-label="Close"></button></div>
       <p>Delete <b id="delname"></b>? The plot goes back to wild land. This can't be undone.</p>
       <div class="cfoot">
-        <button class="btn" data-close><button data-close data-i="dlg.keep"></button><button class="btn danger" id="delyes"><button class="btn danger" id="delyes" data-i="dlg.delete"></button>
+        <button class="btn" data-close data-i="dlg.keep"></button><button class="btn danger" id="delyes" data-i="dlg.delete"></button>
       </div>
     </dialog>
 
@@ -1509,17 +1697,12 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
       <div class="bar"><b data-i="help.title"></b><button class="x" data-close aria-label="Close"></button></div>
       <div class="hbody">
         <h3>Building</h3>
-        <p>
-          <p data-i="help.b"></p> Put every building within 2 tiles of a road, and connect a power plant and a water source
-          to the same network.
-        </p>
-        <p>
-          <p data-i="help.b2"></p> and it becomes a bridge: wood for dirt, concrete for asphalt, cable-stayed steel for highways.
-        </p>
+        <p><span data-i="help.b"></span> Put every building within 2 tiles of a road, and connect a power plant and a water source to the same network.</p>
+        <p><span data-i="help.b2"></span> and it becomes a bridge: wood for dirt, concrete for asphalt, cable-stayed steel for highways.</p>
         <p>Watch the demand meter (R, C, I): a bar above the line means people want more of that zone. Bigger buildings appear as the city grows.</p>
-        <p><p data-i="help.b4"></p> and barns. Harbor zones must touch water. Dense zones only fill in once the city is big enough.</p>
-        <p><p data-i="help.b5"></p> by founding cities, growing them and playing. Spend 130 earned ⚡ in the Lighting panel to permanently unlock Premium Mode (ultra growth, minimal upkeep, max perks — 100% earned via gameplay, never real money).</p>
-        <p><p data-i="help.b6"></p> an Atomic Bomb, or unleash Fires, Earthquakes, Tornadoes and Meteor Strikes — complete with dynamic climax music and SFX. Afterwards use Clear Rubble and Decontaminate. The sun and moon button switches day and night.</p>
+        <p><span data-i="help.b4"></span> and barns. Harbor zones must touch water. Dense zones only fill in once the city is big enough.</p>
+        <p><span data-i="help.b5"></span> by founding cities, growing them and playing. Spend 130 earned ⚡ in the Lighting panel to permanently unlock Premium Mode (ultra growth, minimal upkeep, max perks — 100% earned via gameplay, never real money).</p>
+        <p><span data-i="help.b6"></span> an Atomic Bomb, or unleash Fires, Earthquakes, Tornadoes and Meteor Strikes — complete with dynamic climax music and SFX. Afterwards use Clear Rubble and Decontaminate. The sun and moon button switches day and night.</p>
         <p>Homes, shops, industry, farms and harbors are built by citizens, never by hand. Paint a zone beside a road and they construct, move in and evolve from Level 1 to Level 20 on their own — from cottages to mid-rises, glass high-rises and futuristic neon skyscrapers. Cut off power, water or demand and they downgrade or abandon the building. Paint a different zone over it and they rebuild.</p>
         <p>
           Nuclear plants need nearby water, a water supply and a fire station. If the core overheats, shut it down from its
@@ -1542,17 +1725,11 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
           <dt data-i="help.k7"></dt>
           <dd>Put the tool away</dd>
         </dl>
-        <p><p data-i="help.k8"></p>, one finger builds when a tool is active and two fingers move the map.</p>
+        <p><span data-i="help.k8"></span>, one finger builds when a tool is active and two fingers move the map.</p>
         <h3 data-i="help.tsu.h"></h3>
-        <p>
-          <p data-i="help.tsu"></p> a lake, river or sea, or an earthquake centred on water, raises a wave. It floods the
-          shore, sweeps away low buildings, roads and trees, then drains. Towers and high ground fare best.
-        </p>
+        <p><span data-i="help.tsu"></span> a lake, river or sea, or an earthquake centred on water, raises a wave. It floods the shore, sweeps away low buildings, roads and trees, then drains. Towers and high ground fare best.</p>
         <h3 data-i="help.reg.h"></h3>
-        <p>
-          <p data-i="help.reg"></p> you are playing and starts a clean one with 0 ⚡. Open Regions to switch back or delete
-          old ones. Lighting is counted separately in each region; Premium Mode stays unlocked once bought.
-        </p>
+        <p><span data-i="help.reg"></span> you are playing and starts a clean one with 0 ⚡. Open Regions to switch back or delete old ones. Lighting is counted separately in each region; Premium Mode stays unlocked once bought.</p>
         <h3 data-i="help.install.h"></h3>
         <p>
           Use your browser's install or "Add to Home Screen" option to keep the game on the device; it then runs with no
@@ -1672,6 +1849,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
               [440, 0.12],
             ],
           }[name];
+          if (!N) return;
           let t = this.ac.currentTime;
           for (const [f, d] of N) {
             const o = this.ac.createOscillator(),
@@ -3288,8 +3466,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
             const B = (p, z, len, h, c, op) => { const a = fwd ? p : L - p - len; along ? V.box(6, o + a, z, 4, len, h, c, op) : V.box(o + a, 6, z, len, 4, h, c, op); };
             B(0, 0, L, 1, 0x24282e); B(0, 1, L, k.ladder ? 4 : 3, k.body, { f: (u, v) => (v === 1 ? k.stripe : 0) });
             if (k.cross) B(2, 2, 3, 1, 0xd93a2f);
-            if (k.ladder) { B(1, 4, 2, 0xe6e9e4); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 5, along ? 1 : 9, along ? 9 : 1, 1, 0xcfd6d9); }
-      if (k.compactor) { B(1, 4, 6, 2, 0x6f9f4a); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 6, along ? 1 : 9, along ? 9 : 1, 1, 0xb8e07a); }
+            if (k.ladder) { B(1, 4, 2, 1, 0xe6e9e4); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 5, along ? 1 : 9, along ? 9 : 1, 1, 0xcfd6d9); }
       if (k.compactor) { B(1, 4, 6, 2, 0x6f9f4a); V.box(along ? 7 : o + 1, along ? o + 1 : 7, 6, along ? 1 : 9, along ? 9 : 1, 1, 0xb8e07a); }
             B(L - 3, k.ladder ? 4 : 3, 3, 1, 0x9fd4e6, { top: k.body });
             V.box(along ? 6 : o + 2, along ? o + 2 : 6, k.ladder ? 5 : 4, along ? 4 : 1, along ? 1 : 4, 1, 0x2b3138);
@@ -3708,13 +3885,17 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
         c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.out.buffer), r.W, r.H), 0, 0);
         return (iconCache[name] = { url: c.toDataURL(), w: r.W, h: r.H });
       }
+      // Keep pixel-art icons and building thumbnails enabled.
+      const UI_PIXEL_ASSETS_ENABLED = true;
       let icon = (name, s = 2) => {
+        if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const i = iconURL(name);
         return `<img class="px" src="${i.url}" width="${i.w * s}" height="${i.h * s}" alt="">`;
       };
       /** Building sprite as an <img>, cropped to its opaque pixels. */
       const thumbCache = {};
       function thumb(sp, maxW = 64, maxH = 52) {
+        if (!UI_PIXEL_ASSETS_ENABLED) return '';
         const key = sp.x + ',' + sp.y + ',' + maxW + ',' + maxH;
         if (thumbCache[key]) return thumbCache[key];
         const c = document.createElement('canvas');
@@ -4140,8 +4321,8 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
           this.roadDirty = false;
         }
         /** Returns '' when a building fits, otherwise the reason it does not. */
-        why(t, x, y) {
-          const d = DEFS[t],
+        why(type, x, y) {
+          const d = DEFS[type],
             n = this.n,
             s = d.s;
           if (x < 0 || y < 0 || x + s > n || y + s > n) return t('plan.out');
@@ -4796,23 +4977,23 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
           fl = w.fl[b],
           big = clamp(w.stats.pop / 1500, 0, 1);
         let h = 58 + diffOf(w).hap;
-        const add = (v, t) => {
+        const add = (v, lbl) => {
           v = Math.round(v);
           h += v;
-          if (why && v) why.push([t, v]);
+          if (why && v) why.push([lbl, v]);
         };
         if (fl & F.NOR) add(-40, t('why.nor'));
         if (fl & F.NOP) add(-26, t('why.nop'));
         if (fl & F.NOW) add(-24, t('why.now'));
         if (d.cat === 'R') {
-          for (const [k, t] of [
+          for (const [k, lbl] of [
             ['police', 'Police'],
             ['fire', 'Fire cover'],
             ['health', 'Health care'],
             ['edu', 'Schools'],
           ]) {
             const c = f[k][p] / 255;
-            add(c > 0.15 ? c * 9 : -7 * big, c > 0.15 ? t : 'No ' + t.toLowerCase());
+            add(c > 0.15 ? c * 9 : -7 * big, c > 0.15 ? lbl : 'No ' + lbl.toLowerCase());
           }
           add((f.park[p] / 255) * 22, 'Parks nearby');
         } else if (d.edu) add((f.edu[p] / 255 - 0.4) * 30, f.edu[p] > 102 ? 'Skilled workers' : 'Few skilled workers');
@@ -5160,7 +5341,7 @@ button:focus-visible, .item:focus-visible, .cat:focus-visible, input:focus-visib
         if (net && w.ratioP[net] < 1) r.push(['Grid overloaded', 1.4]);
         return r;
       }
-      function coolReactors(w) { return;
+      function coolReactors(w) {
         if (!w.nukes || !w.meta.live) return;
         for (const b of w.nukes) {
           if (DEFS[w.bt[b]]?.id !== 'nuke') continue;
@@ -8276,7 +8457,7 @@ if (r > 1 && (terr[i] & 7 | 1) !== 3 && (x + y) % 3 === 0) drawLamp(g, w, x, y, 
           if (!b) return;
           Sound.play('tick');
           const it = CATS[openCat].items[+b.dataset.item];
-          setTool(sameTool(it, tool) && it.k !== 'inspect' ? { k: 'inspect' } : { ...it });
+          if (!sameTool(it, tool)) setTool({ ...it });
         });
         on('#speed', (e) => {
           const b = hit(e, '[data-speed]');
@@ -9061,7 +9242,13 @@ Object.assign(ICONS, {
   meteor: ['.......oy', '......oyy', '.....oy..', '..kkkoy..', '.kSSsk...', 'kSSSsSk..', 'kSsSSSk..', '.kSSSk...', '..kkk....'],
   zones: ['gggg.bbbb', 'gggg.bbbb', 'gggg.bbbb', '.........', 'yyyy.cccc', 'yyyy.cccc', 'yyyy.cccc'],
   tree: ['...gg....', '..gGgg...', '.gGGGgg..', '.gGGgGg..', '..gGgg...', '...nn....', '...nn....', '..nnnn...'],
-  lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk']
+  lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk'],
+  education: ['..bbbb...', '.bwwwwb..', 'bwwyywwb.', 'bwwyywwb.', 'bwwwwwwb.', 'bbbbbbbbb', '..b..b...', '..bbbbb..'],
+  police: ['...bbbb...', '..bwwwwb..', '.bwwyywwb.', '.bwwwwwwb.', '..bwwwwb..', '...bwwb...', '..bbbbbbb..'],
+  medical: ['...rrrr...', '..rrrrrr..', 'rrrrrrrrrr', 'rrrrrrrrrr', '...rrrr...', '...rrrr...'],
+  civic: ['...ggg...', '..ggggg..', '.ggggggg.', '..nn.nn..', '..nn.nn..', '.nnn.nnn.'],
+  firedept: ['...rrrr...', '..rrrrrr..', '.rwwrrwwr.', '.rrrrrrrr.', '..rrrrrr..', '...r..r...'],
+  decoicon: ['...ggg...', '..gGGGg..', '.gGGGGGg.', '..gGGGg..', '...nnn...'],
 });
 Object.assign(TOOLINFO, { dezone: ['Dezone', 'close', 'Drag over empty zone tiles to clear them.'], up: ['Upgrade', 'up', 'Raises roads, plants and services a level. Homes and businesses upgrade themselves.'] });
 const premiumDefs = () => DEFS.filter(d => d && d.premium && !ZONE_OF[d.id]).map(d => ({ k: 'build', t: d.t }));
@@ -9077,7 +9264,7 @@ CATS.splice(0, CATS.length,
   { id: 'tools', name: 'Tools', color: '#b7a5e0', icon: 'lens', hint: '', items: [{ k: 'inspect' }, { k: 'doze' }, { k: 'up' }] },
   { id: 'premium', name: 'Premium', color: '#5cc0e8', icon: 'bolt', hint: 'Exclusive power for mayors with 130 ⚡. Citizens also raise Sky Towers in dense commercial zones.', items: premiumDefs(), premium: 1 }
 );
-let catPic = c => c.icon ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+let catPic = c => c.icon && ICONS[c.icon] ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : icon('warn', 2);
 function thumbOf(it) {
   if (it.k === 'zone') return thumb(Spr.zone[it.t], 64, 40); if (it.k === 'road') return thumb(Spr.road[it.t][5], 64, 40); if (it.k === 'deco') return thumb(Spr.deco[it.t][0], 64, 56);
   if (it.k === 'build') { const d = DEFS[it.t]; return thumb(Spr.b[d.id][d.id === 'wind' ? 0 : 1][0], 104, 52); }
@@ -9098,22 +9285,25 @@ function itemCard(it, i) {
   if (cost) em = money(cost);
   return `<button class="item" data-item="${i}" aria-pressed="${press}" ${dis}><div class="pic">${thumbOf(it)}</div><b>${esc(name)}</b>${em ? `<em class="${cost && !canPay(cost) ? 'bad' : ''}">${em}</em>` : ''}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
 }
-function toolLabel() { const tt = tool; return tt.k === 'zone' ? zoneName(tt.tt) : tt.k === 'road' ? roadName(tt.tt) : tt.k === 'build' ? dName(DEFS[tt.tt]) : tt.k === 'deco' ? decoName(tt.tt) : tt.k === 'disaster' ? disName(tt.tt) : tt.k === 'inspect' ? '' : tt('tool.' + tt.k); }
+function toolLabel() { const current = tool; if (!current || current.k === 'inspect') return ''; if (current.k === 'zone') return zoneName(current.t); if (current.k === 'road') return roadName(current.t); if (current.k === 'build') return DEFS[current.t] ? dName(DEFS[current.t]) : ''; if (current.k === 'deco') return decoName(current.t); if (current.k === 'disaster') return disName(current.t); return TOOLINFO[current.k] ? t('tool.' + current.k) : ''; }
 drawDock = function () {
-  if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
+  if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; dr.style.setProperty('display', open ? 'flex' : 'none', 'important'); $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
   const lab = toolLabel(), bt = $('#bTool'); bt.hidden = !lab; if (lab) bt.innerHTML = `<span>${esc(lab)}</span>${icon('close', 1.5)}`; $('#bDoze').setAttribute('aria-pressed', tool.k === 'doze');
-  if (!open) return; const vis = CATS.map((c, i) => ({ c, i }));
+  if (!open) return; $('#sub').hidden = false; const vis = CATS.map((c, i) => ({ c, i }));
   $('#cats').innerHTML = vis.map(({ c, i }) => `<button class="cat" style="--k:${c.color}" data-cat="${i}" aria-expanded="${i === openCat}" title="${esc(c.full || c.name)} (${i + 1})">${catPic(c)}<span>${esc(c.name)}</span>${c.premium && !Light.premium && !City.w.sandbox ? icon('lock', 1.5) : ''}</button>`).join('');
   const c = CATS[openCat], keep = $('#items')?.scrollLeft || 0; if (!c) return; const act = c.items.find(i => sameTool(i, tool));
   const hint = act ? (act.k === 'build' ? dName(DEFS[act.t]) + '. ' + (DEFS[act.t].drag ? t('plan.drag') : t('plan.tap')) : act.k === 'zone' ? t('tool.dezone.h') : t('tool.' + act.k + '.h') || c.hint) : c.premium && !Light.premium && !City.w.sandbox ? `Premium Mode unlocks at ${Light.NEED} ⚡. You have ${Light.bal} ⚡.` : c.hint;
   $('#sub').innerHTML = `<div id="subhead"><b>${esc(c.full || c.name)}</b><span>${esc(hint)}</span></div><div id="items">${c.items.map(itemCard).join('')}</div>`; $('#items').scrollLeft = keep;
 };
-toggleCat = function (i) { if (!CATS[i]) return; Sound.play('tick'); openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
+toggleCat = function (i) { if (!CATS[i]) return; if (City.drawer && openCat === i) return; Sound.play('tick'); openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
 const setTool0 = setTool;
-setTool = function (tt, cat = -1) { setTool0(tt, cat); if (tt.k !== 'inspect' && (innerWidth <= 760 || tt.k === 'disaster')) City.drawer = false; drawDock(); };
+setTool = function (nextTool, cat = -1) {
+  // Selecting a tool must not implicitly close the category drawer, including on narrow screens.
+  setTool0(nextTool, cat);
+};
 const closeTools0 = closeTools;
 closeTools = function () { closeTools0(); City.drawer = false; for (const s of ['#demand', '#lightwin']) $(s).hidden = true; };
-function toggleDrawer() { if (City.drawer && openCat >= 0) City.drawer = false; else { City.drawer = true; if (openCat < 0) openCat = 0; } Sound.play('tick'); drawDock(); }
+function toggleDrawer() { const isOpen = !!City.drawer; City.drawer = !isOpen; if (City.drawer && openCat < 0) openCat = 0; drawDock(); Sound.play('tick'); }
 
 /* ---------- demand meter and Lighting panels ---------- */
 function drawDemand() {
@@ -10447,7 +10637,7 @@ function drawRadiationSmoke(now, z, ox, oy) {
 Disaster.tornado = function (w, x, y) {
   const a = Math.random() * 6.28;
   City.storm = {
-    x, y, a, speed: 3.4, turn: 0, tt: 0, life: 14.5, last: performance.now(), w,
+    x, y, a, speed: 3.4, turn: 0, t: 0, life: 14.5, last: performance.now(), w,
     trail: [], debris: Array.from({ length: 22 }, (_, i) => ({ ang: i * 0.6, r: 0.6 + (i % 5) * 0.55, h: (i * 5) % 42, sp: 5.5 + (i % 4) * 1.8, c: ['#6b5038', '#9a8470', '#4f8a3c', '#c9553b', '#3a3a3a'][i % 5] }))
   };
   City.disasterUntil = performance.now() + 15000;
@@ -11176,83 +11366,12 @@ Object.assign(window.SimpleCity, { startTsunami, FX, emit });
    One 24x24 grid, one stroke weight, one accent: every icon inherits the
    colour of whatever it sits in, so the set reads as a family.
    ===================================================================== */
-const SVG = {
-  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.6 9.4h3.6a1.7 1.7 0 0 1 0 3.4h-2.4a1.7 1.7 0 0 0 0 3.4h3.6"/>',
-  people: '<circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.6" cy="9.2" r="2.4"/><path d="M15.4 20a5 5 0 0 1 6-4.8"/>',
-  smile: '<circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a4.6 4.6 0 0 0 7.6 0"/><path d="M9 9.4h.01M15 9.4h.01" stroke-width="2.6"/>',
-  meh: '<circle cx="12" cy="12" r="9"/><path d="M8.4 15h7.2"/><path d="M9 9.4h.01M15 9.4h.01" stroke-width="2.6"/>',
-  sad: '<circle cx="12" cy="12" r="9"/><path d="M8.2 16.4a4.6 4.6 0 0 1 7.6 0"/><path d="M9 9.4h.01M15 9.4h.01" stroke-width="2.6"/>',
-  angry: '<circle cx="12" cy="12" r="9"/><path d="M8.2 16.4a4.6 4.6 0 0 1 7.6 0M7.2 8l3.2 1.6M16.8 8l-3.2 1.6"/>',
-  cool: '<circle cx="12" cy="12" r="9"/><path d="M3.4 10h17.2M6 10v1.8a2.2 2.2 0 0 0 4.4 0V10M13.6 10v1.8a2.2 2.2 0 0 0 4.4 0V10M9 15.4h6"/>',
-  crown: '<path d="M4 18.5h16M3.4 18.5 2.4 7l5.4 3.4L12 3.6l4.2 6.8L21.6 7l-1 11.5"/>',
-  bolt: '<path d="M13.4 2 5.6 13.2h5.2L9.8 22l8.6-11.6h-5.4z" fill="currentColor" stroke="none"/>',
-  drop: '<path d="M12 2.8s6.2 6.8 6.2 10.9A6.2 6.2 0 0 1 5.8 13.7C5.8 9.6 12 2.8 12 2.8z"/>',
-  pause: '<path d="M9.2 5v14M14.8 5v14" stroke-width="3.2"/>',
-  play: '<path d="M7 4.2 19 12 7 19.8z" fill="currentColor"/>',
-  ff: '<path d="M3 5.2 11 12l-8 6.8zM12.4 5.2 20.4 12l-8 6.8z" fill="currentColor" stroke="none"/>',
-  fff: '<path d="M1.6 6.4 7.2 12l-5.6 5.6zM8.4 6.4 14 12l-5.6 5.6zM15.2 6.4 20.8 12l-5.6 5.6z" fill="currentColor" stroke="none"/>',
-  ffff: '<path d="M.8 7 5 12l-4.2 5zM6.4 7 10.6 12 6.4 17zM12 7l4.2 5L12 17zM17.6 7 21.8 12l-4.2 5z" fill="currentColor" stroke="none"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3.2 12h17.6M12 3c2.6 2.6 4 6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-6-4-9s1.4-6.4 4-9z"/>',
-  save: '<path d="M4.6 3h11.2L20 7.2V21H4.6z"/><path d="M8 3v6h7.4V3M8 21v-6.4h8V21"/>',
-  sound: '<path d="M3.6 9.2h3.2L12 5v14l-5.2-4.2H3.6z" fill="currentColor"/><path d="M15.8 9a4.4 4.4 0 0 1 0 6M18.4 6.4a8 8 0 0 1 0 11.2"/>',
-  mute: '<path d="M3.6 9.2h3.2L12 5v14l-5.2-4.2H3.6z" fill="currentColor"/><path d="M16 9.4l5 5.2M21 9.4l-5 5.2"/>',
-  layers: '<path d="M12 2.8 21 7.6l-9 4.8-9-4.8z"/><path d="M3 12.6l9 4.8 9-4.8M3 17l9 4.8 9-4.8"/>',
-  plus: '<path d="M12 4.6v14.8M4.6 12h14.8"/>',
-  minus: '<path d="M4.6 12h14.8"/>',
-  close: '<path d="M6 6l12 12M18 6L6 18"/>',
-  lens: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6 21 21"/>',
-  dozer: '<path d="M2.6 17.4h13.2M5 17.4v-5.6h6.6l3.2 5.6"/><circle cx="7" cy="19.8" r="1.7"/><circle cx="14.4" cy="19.8" r="1.7"/><path d="M19.4 7.6v9.8M19.4 7.6l2.8 3.2"/>',
-  up: '<path d="M12 20.4V6M6 12l6-6 6 6"/><path d="M3.6 22.4h16.8"/>',
-  star: '<path d="M12 2.8l2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.7l6.5-.9z" fill="currentColor"/>',
-  starOff: '<path d="M12 2.8l2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.7l6.5-.9z"/>',
-  dice: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.4"/><circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
-  warn: '<path d="M12 2.8 22 20.4H2z"/><path d="M12 9.2v5.2M12 17.6h.01" stroke-width="2.4"/>',
-  rad: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 3v5.2M4.6 16.6l4.5-2.6M19.4 16.6l-4.5-2.6"/>',
-  flag: '<path d="M5.6 2.8v18.4M5.6 4.2h13l-2.6 4.4 2.6 4.4h-13"/>',
-  map: '<path d="M9.2 3.6 3 6v15l6.2-2.4 5.6 2.4L21 18.6V3.6l-6.2 2.4z"/><path d="M9.2 3.6v15M14.8 6v15"/>',
-  tick: '<path d="M3.6 12.8 9 18.2 20.4 6.4" stroke-width="2.6"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.6 2.5c-.8.3-1.2 1-1.2 1.8v.6M11.8 17.8h.01" stroke-width="2.2"/>',
-  trash: '<path d="M3.6 6.8h16.8M9.2 6.8V3.6h5.6v3.2M5.6 6.8 6.8 21h10.4l1.2-14.2M10 10.6v6.6M14 10.6v6.6"/>',
-  hammer: '<path d="M13.6 2.6 21.4 10.4l-3.2 3.2L10.4 5.8z"/><path d="M10.8 8.2 2.6 16.4v5h5l8.2-8.2"/>',
-  fire: '<path d="M12 2.6s5.4 4.8 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-2.2 1-3.8 2.2-5 0 1.6.8 2.8 1.9 2.8C12 10 12 6 12 2.6z"/>',
-  quake: '<path d="M1.6 15.4h4.2l2.2-5.6 3 9.6 3-13.6 2.4 9.6h5.8"/>',
-  tornado: '<path d="M2.6 4.4h18.8M4.6 8.6h14.8M7.2 12.8h9.6M9.6 17h4.8M11.2 20.6h2"/>',
-  meteor: '<circle cx="15.4" cy="15.4" r="4.8"/><path d="M11.6 11.6 3 3M13.4 8 8.4 3M8 13.4 3 8.4"/>',
-  zones: '<rect x="2.8" y="2.8" width="8" height="8" rx="1.4"/><rect x="13.2" y="2.8" width="8" height="8" rx="1.4"/><rect x="2.8" y="13.2" width="8" height="8" rx="1.4"/><rect x="13.2" y="13.2" width="8" height="8" rx="1.4"/>',
-  tree: '<path d="M12 2.6 17.4 10h-2.8l4 6.2H5.4l4-6.2H6.6z" fill="currentColor"/><path d="M12 16.2V21.4"/>',
-  lock: '<rect x="4.4" y="10.2" width="15.2" height="11" rx="2.4"/><path d="M8 10.2V7a4 4 0 0 1 8 0v3.2M12 14.4v3"/>',
-  padlock: '<rect x="4.4" y="10.2" width="15.2" height="11" rx="2.4"/><path d="M8 10.2V7a4 4 0 0 1 8 0v3.2M12 14.4v3"/>',
-  sun: '<circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M19.2 4.8l-2.1 2.1M6.9 17.1l-2.1 2.1"/>',
-  moon: '<path d="M20.4 14.8A8.8 8.8 0 0 1 9.2 3.6a8.8 8.8 0 1 0 11.2 11.2z"/>',
-  daynight: '<circle cx="7.6" cy="12" r="4.2"/><path d="M7.6 2.6v2.4M7.6 19v2.4M1.6 12H4M2.6 6.6l1.7 1.7M2.6 17.4l1.7-1.7"/><path d="M18.6 5.4a6.6 6.6 0 0 0 0 13.2 7 7 0 0 1 0-13.2z" fill="currentColor"/>',
-  atom: '<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4.4"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(120 12 12)"/>',
-  folder: '<path d="M2.8 5.6h6.4l2.2 3.2h9.8v11.6H2.8z"/>',
-  gear: '<circle cx="12" cy="12" r="3.4"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4M4.8 4.8l2.4 2.4M16.8 16.8l2.4 2.4M19.2 4.8l-2.4 2.4M7.2 16.8l-2.4 2.4"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.6V12l3.8 2.4"/>',
-  lang: '<path d="M2.6 6.2h11M8.2 3.2v3c0 4.4-2.2 7.6-5.6 9M5.4 11.4c1.2 3 3.8 5.2 7 6.2"/><path d="M12.6 21l4.2-10.4 4.2 10.4M14.2 17.2h5.2"/>',
-  music: '<path d="M9 18.4V5.2l11.4-2v13.2"/><circle cx="6.4" cy="18.4" r="2.6"/><circle cx="17.8" cy="16.4" r="2.6"/>',
-  siren: '<path d="M6.8 15.4v-3.6a5.2 5.2 0 0 1 10.4 0v3.6"/><path d="M3.6 15.4h16.8v3.6H3.6zM12 2.6v2.6M4.6 6.2l1.8 1.8M19.4 6.2l-1.8 1.8"/>',
-  medic: '<path d="M2.8 17.6V9h11l4.2 4.2h3.2v4.4"/><circle cx="7" cy="19" r="1.9"/><circle cx="17.2" cy="19" r="1.9"/><path d="M8.4 11v3.4M6.7 12.7h3.4"/>',
-  swat: '<path d="M12 2.6 19.4 5.8v6.4c0 5-3.1 8.2-7.4 9.2-4.3-1-7.4-4.2-7.4-9.2V5.8z"/><path d="M12 8.2l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="currentColor" stroke="none"/>',
-  school: '<path d="M12 3.4 22 8.6 12 13.8 2 8.6z"/><path d="M6 11v5.2c0 1.6 2.7 3 6 3s6-1.4 6-3V11"/>',
-  statue: '<circle cx="12" cy="4.6" r="2.4"/><path d="M9 21.4h6M10.4 21.4v-6.2l-2.2-4 3.8-2 3.8 2-2.2 4v6.2"/>',
-  bench: '<path d="M2.8 12.4h18.4M4.4 12.4v6.4M19.6 12.4v6.4M2.8 8.8h18.4M6 8.8V6.4M18 8.8V6.4"/>',
-  fountain: '<path d="M12 2.6v5.6M8.4 8.2h7.2"/><path d="M3.6 15.4c0-2.2 3.8-3.4 8.4-3.4s8.4 1.2 8.4 3.4v5.6H3.6z"/><path d="M8.8 5.6c-1 1-1 2 0 3M15.2 5.6c1 1 1 2 0 3"/>',
-  lamp: '<path d="M12 21.4V8.4M8.4 21.4h7.2"/><path d="M8.6 8.4h6.8l1.2-4.6H7.4z" fill="currentColor"/>',
-  flower: '<circle cx="12" cy="7.6" r="2.4"/><circle cx="8.2" cy="11.4" r="2.4"/><circle cx="15.8" cy="11.4" r="2.4"/><path d="M12 12.6v8.8"/>',
-  rain: '<path d="M6.8 14.6a4.2 4.2 0 0 1 .6-8.4 5.8 5.8 0 0 1 11 1.6 3.6 3.6 0 0 1 .4 6.8"/><path d="M8 17.6 6.8 21M12.4 17.6 11.2 21M16.8 17.6 15.6 21"/>',
-  wave: '<path d="M2 8.4c3 0 3 3 6 3s3-3 6-3 3 3 6 3 2.4-1.6 2-2.4"/><path d="M2 15.6c3 0 3 3 6 3s3-3 6-3 3 3 6 3 2.4-1.6 2-2.4"/>',
-  crosshair: '<circle cx="12" cy="12" r="7.4"/><path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
-  book: '<path d="M4 4.6h6a2.6 2.6 0 0 1 2 1 2.6 2.6 0 0 1 2-1h6v13.8h-6a2.6 2.6 0 0 0-2 1 2.6 2.6 0 0 0-2-1H4z"/><path d="M12 5.6v13.8"/>',
-  pin: '<path d="M12 21.6s7.2-6.6 7.2-11.4a7.2 7.2 0 1 0-14.4 0C4.8 15 12 21.6 12 21.6z"/><circle cx="12" cy="10" r="2.6"/>',
-  grid: '<path d="M3.6 3.6h6.8v6.8H3.6zM13.6 3.6h6.8v6.8h-6.8zM3.6 13.6h6.8v6.8H3.6zM13.6 13.6h6.8v6.8h-6.8z"/>'
-};
+// Vector SVG icon definitions removed; UI uses pixel-art ICONS only.
 const iconURL0 = iconURL;
+// Use pixel-art assets only. Vector/SVG icon fallbacks are intentionally removed.
 icon = function (name, s = 2) {
-  const d = SVG[name]; if (!d) { const o = ICONS[name] && iconURL0(name); return o ? `<img class="px" src="${o.url}" width="${o.w * s}" height="${o.h * s}" alt="">` : ''; }
-  const px = Math.round(11 * s);
-  return `<svg class="ico" viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const o = ICONS[name] && iconURL0(name);
+  return o ? `<img class="px" src="${o.url}" width="${o.w * s}" height="${o.h * s}" alt="">` : '';
 };
 Object.assign(ICONS, {}); // the ASCII table stays only for the few world sprites that still use it
 
@@ -11337,7 +11456,7 @@ const ZKEY = ['', 'zone.res', 'zone.dres', 'zone.com', 'zone.dcom', 'zone.ind', 
 const zoneName = t2 => t(ZKEY[t2] || 'zone.res');
 const diffName = m => t('diff.' + m);
 const disName = id => t('dis.' + id) || id;
-const catName = c => t('cat.' + c.id) || c.full || c.name;
+const catName = c => { const key = 'cat.' + c.id, value = t(key); return value && value !== key ? value : (c.full || c.name); };
 
 /* =====================================================================
    33. SETTINGS PANEL: time mode, language, audio
@@ -11418,7 +11537,7 @@ drawMenu = function () {
   $('#menu').innerHTML = `<div class="bar"><b>${esc(City.w.meta.name)}</b><button class="x" data-shut="menu" aria-label="Close">${icon('close')}</button></div><div class="col"><button class="btn go" data-m="map"><span>${icon('globe')}</span>${t('menu.map')}</button><button class="btn" data-m="regions"><span>${icon('folder')}</span>${t('menu.regions')}</button><button class="btn" data-m="save"><span>${icon('save')}</span>${t('menu.save')}</button><button class="btn" data-m="report"><span>${icon('coin')}</span>${t('menu.report')}</button><button class="btn" data-m="settings"><span>${icon('gear')}</span>${t('menu.settings')}</button><button class="btn" data-m="help"><span>${icon('help')}</span>${t('menu.help')}</button></div>`;
 };
 const catPic0 = catPic;
-catPic = c => c.icon ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+catPic = c => c.icon && ICONS[c.icon] ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : icon('warn', 1.9);
 const drawDock1 = drawDock;
 drawDock = function () {
   drawDock1();
@@ -11521,7 +11640,6 @@ const TR = h => `${U}/${h}`;
 const MP3 = (hash, name) => `${U}/transcoded/${hash}/${encodeURIComponent(name)}.mp3`;
 const MUSIC = {
   day: [
-    { t: 'Mozart — Rondo alla Turca (live on an 1850 piano)', o: TR('4/4e/Mozart-Marsz_turecki-%28Romuald_Greiss%29.ogg'), m: MP3('4/4e', 'Mozart-Marsz_turecki-(Romuald_Greiss).ogg') },
     { t: 'Mozart — Sonata K.331, III. Allegro (Turkish March)', o: TR('b/bf/Mozart_-_Piano_Sonata_No._11_in_A_major_-_III._Allegro_%28Turkish_March%29.ogg'), m: MP3('b/bf', 'Mozart_-_Piano_Sonata_No._11_in_A_major_-_III._Allegro_(Turkish_March).ogg') },
     { t: 'Mozart — Sonata K.331, theme', o: TR('d/de/Piano_Sonata_No._11%2C_Tema.ogg'), m: MP3('d/de', 'Piano_Sonata_No._11,_Tema.ogg') },
     { t: 'Beethoven — Moonlight Sonata, II. Allegretto', o: TR('4/47/Beethoven_Moonlight_2nd_movement.ogg'), m: MP3('4/47', 'Beethoven_Moonlight_2nd_movement.ogg') },
@@ -11600,7 +11718,7 @@ Object.assign(Music, {
     if (name === this.playlistName && !instant) return;
     const k = 1 - this.active;
     this.load(k, name, 0);
-    if (instant) { this.targets[this.active] = 0; this.els[this.active].pause(); this.active = k; this.els[k].volume = 1; this.els[k].play().catch(() => {}); this.targets[k] = 1; }
+    if (instant) { this.targets[this.active] = 0; this.els[this.active].pause(); this.play(k, 0); }
     else this.play(k);
   },
   rampVols() {
@@ -11671,14 +11789,6 @@ lightTick = function (w) { const b = Light.bal; lightTick0(w); if (Light.bal !==
 City.intensity = +(localStorage.getItem('simplecity.intensity') || 2);
 const INT_K = [0, 0.55, 1, 1.6, 2.4]; // destructive force per intensity
 function setIntensity(v) { City.intensity = clamp(v, 1, 4); localStorage.setItem('simplecity.intensity', String(City.intensity)); if (!$('#drawer').hidden) drawDock(); }
-/** Extreme force and the Atomic Bomb are the ED tier. */
-function edBlocked(what) {
-  if (Light.edReady || City.w?.sandbox) return false;
-  toast(t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)), 'warn');
-  $('#edbar') && ($('#edbar').hidden = false);
-  return true;
-}
-
 /* ---------- Storm & Strong Wind ---------- */
 Disaster.storm = function (w, x, y) {
   const I = City.intensity, k = INT_K[I];
@@ -11753,111 +11863,31 @@ const drawFx5 = drawFx;
 drawFx = function (now, z, ox, oy) { drawFx5(now, z, ox, oy); drawWeather(now, z); };
 const clearFx0 = clearFx;
 clearFx = function () { clearFx0(); City.weather = null; City.wind = 0; };
-
-/* =====================================================================
-   37. EMERGENCY DISPATCH: visible police cars, ambulances and engines
-   ===================================================================== */
-const EMG = {
-  police: { sprite: 11, from: ['police', 'swat'], cost: 250, name: 'tool.police', color: '#3f7fff' },
-  medic: { sprite: 12, from: ['clinic', 'hospital'], cost: 400, name: 'tool.medic', color: '#ff5a4a' },
-  fire: { sprite: 13, from: ['fire'], cost: 0, name: 'dis.fire', color: '#ff8a1f' }
-};
-function nearestStation(w, ids, x, y) {
-  let best = -1, bd = 1e9;
-  for (let b = 0; b < w.nb; b++) {
-    const t = w.bt[b]; if (!t) continue; const d = DEFS[t];
-    if (!ids.includes(d.id) || d.svc && (w.fl[b] & F.OFF)) continue;
-    const q = Math.hypot(w.bx[b] - x, w.by[b] - y); if (q < bd) { bd = q; best = b; }
-  }
-  return best < 0 ? null : { b: best, d: bd, x: w.bx[best], y: w.by[best] };
-}
-/** Drive a vehicle along roads from a station to a target; returns null when unreachable. */
-function sendUnit(kind, tx, ty) {
-  const w = City.w, E = EMG[kind], st = nearestStation(w, E.from, tx, ty);
-  if (!st) return null;
-  const a = findRoad(w, st.b), z = w.bid[ty * w.n + tx] ? findRoad(w, w.bid[ty * w.n + tx] - 1) : (w.road[ty * w.n + tx] ? ty * w.n + tx : -1);
-  if (a < 0 || z < 0) return null;
-  const path = findPath(w, a, z, 20000); // station road -> target road, ends at target
-  if (path.length < 2) return null;
-  const x0 = path[0] % w.n, y0 = (path[0] / w.n) | 0, m = w.mask(x0, y0); let d = 0; while (!(m >> d & 1) && d < 3) d++;
-  const c = { x: x0, y: y0, d, nd: d, t: 0, k: E.sprite, ln: 0, wait: 0, len: 0.7, ox: 0, oy: 0, fx: x0 + 0.5, fy: y0 + 0.5, route: path, emg: kind, arrive: false };
-  if (c.route[0] === x0 + y0 * w.n) c.route.shift(); // drop the tile we start on
-  c.nd = routeDir(w, c, x0, y0); if (c.nd < 0) { c.nd = d; if (!((m >> c.nd) & 1)) c.nd = nextDir(w, x0, y0, d); }
-  City.cars.push(c); return c;
-}
-function routeDir(w, c, x, y) {
-  const n = w.n, here = y * n + x;
-  for (let guard = 0; guard < 400 && c.route.length; guard++) {
-    const next = c.route[0];
-    if (next === here) { c.route.shift(); if (!c.route.length) { c.arrive = true; return -1; } continue; }
-    const nx = next % n, ny = (next / n) | 0, dx = nx - x, dy = ny - y;
-    if (dx === 1 && dy === 0) return 2; if (dx === -1 && dy === 0) return 0; if (dx === 0 && dy === 1) return 3; if (dx === 0 && dy === -1) return 1;
-    // the next planned tile is not adjacent (target off-road): walk to the nearest road tile of the route
-    let best = 0, bd = 1e9;
-    for (let k = 0; k < c.route.length; k++) { const rx = c.route[k] % n, ry = (c.route[k] / n) | 0, d = Math.abs(rx - x) + Math.abs(ry - y); if (d < bd && ((rx === x) !== (ry === y))) { bd = d; best = k; } }
-    if (best > 0) c.route.splice(0, best);
-    const t2 = c.route[0], tx = t2 % n, ty = (t2 / n) | 0, ddx = tx - x, ddy = ty - y;
-    if (ddx === 1 && ddy === 0) return 2; if (ddx === -1 && ddy === 0) return 0; if (ddx === 0 && ddy === 1) return 3; if (ddx === 0 && ddy === -1) return 1;
-    c.route.shift();
-  }
-  c.arrive = true; return -1;
-}
-/** Arrivals: put out fires, calm a block, or bring people back. */
-function arriveUnit(c) {
-  const w = City.w, x = c.x, y = c.y;
-  if (c.emg === 'fire') { let n = 0; for (let b = 0; b < w.nb; b++) if (w.bt[b] && w.fl[b] & F.FIRE && Math.hypot(w.bx[b] - x, w.by[b] - y) < 7) { w.fl[b] &= ~F.FIRE; w.aux[b] = 0; n++; } if (n) { toast(t('toast.fire2', n)); emit('splash', x + 0.5, y + 0.5, 22, { up: 26, speed: 2 }); } }
-  else if (c.emg === 'police') { let n = 0; for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - x, w.by[b] - y) < 8) { w.stress[b] = Math.max(0, w.stress[b] - 45); w.hap[b] = Math.min(100, w.hap[b] + 9); if (w.fl[b] & F.ABAN && w.radAt(w.bx[b], w.by[b]) < 12) { w.fl[b] &= ~F.ABAN; w.born[b] = performance.now(); touchBuilding(w, b); n++; } } toast(n ? t('toast.police2', n) : t('toast.police')); floatText(x, y, '+ ' + t('why.pol').toLowerCase(), '#9fd0ff'); }
-  else { let n = 0; for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - x, w.by[b] - y) < 9) { w.hap[b] = Math.min(100, w.hap[b] + 14); w.stress[b] = 0; if (w.fl[b] & F.ABAN && w.radAt(w.bx[b], w.by[b]) < 12) { w.fl[b] &= ~F.ABAN; w.born[b] = performance.now(); touchBuilding(w, b); n++; } else if (DEFS[w.bt[b]].cap) w.pop[b] = Math.min(capOf(DEFS[w.bt[b]], w.bl[b]), w.pop[b] + 2); } toast(n ? t('toast.medic2', n) : t('toast.medic')); floatText(x, y, '+ ' + t('why.health').toLowerCase(), '#ffb0a4'); }
-  Sound.play('place'); w.fieldDirty = true; City.dirty = true;
-}
-function stepUnits() {
-  const cars = City.cars;
-  for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if (c.emg && (c.arrive || c.dead)) { if (c.arrive) arriveUnit(c); cars[i] = cars[cars.length - 1]; cars.pop(); } }
-  // engines answer fires on their own, a few at a time
-  const w = City.w; if (!w || City.paused || !w.meta.live) return;
-  let active = 0, fire = -1;
-  for (const c of cars) if (c.emg === 'fire') active++;
-  if (active < 3) for (let b = 0; b < w.nb; b++) if (w.bt[b] && w.fl[b] & F.FIRE && w.aux[b] > 1) { fire = b; break; }
-  if (fire >= 0 && w.day !== City.lastEngineDay) { City.lastEngineDay = w.day; if (sendUnit('fire', w.bx[fire], w.by[fire])) Sound.play('alarm'); }
-}
-const stepCars0 = stepCars;
-stepCars = function (dt) { stepCars0(dt); stepUnits(); };
-function planCall(a, b) {
-  const w = City.w, [x, y] = b, E = EMG[tool.t], p = { tiles: [], jobs: [[x, y]], cost: w.sandbox ? 0 : E.cost, rings: [], n: 0, text: '', bad: '' };
-  if (!w.inside(x, y)) { p.bad = 'Outside the city'; return p; }
-  const st = nearestStation(w, E.from, x, y);
-  if (!st) { p.bad = tool.t === 'police' ? t('plan.nopol') : t('plan.nomed'); return p; }
-  const idx = w.bid[y * w.n + x] - 1;
-  p.n = 1; p.tiles.push({ x, y, k: 'pick' }); p.rings.push({ x: x + 0.5, y: y + 0.5, r: 8, c: E.color });
-  p.text = `${t(E.name)} → ${idx >= 0 ? dName(DEFS[w.bt[idx]]) : t('plan.spot')}` + (st.d > 46 ? ' (far away)' : '');
-  if (!w.sandbox && !canPay(E.cost)) p.bad = 'Not enough cash';
-  return p;
-}
-const plan2 = plan;
-plan = function (a, b) { if (tool.k === 'call') return planCall(a, b); return plan2(a, b); };
-const apply1 = apply;
-apply = function (a, b) {
-  if (tool.k === 'call') {
-    const p = plan(a, b); if (!p.n) { toast(p.bad || t('dispatch.none'), 'bad'); Sound.play('bad'); return; }
-    const c = sendUnit(tool.t, b[0], b[1]);
-    if (!c) { toast(t('toast.nostation'), 'bad'); Sound.play('bad'); return; }
-    pay(p.cost); toast(t('toast.dispatch'), 'warn', b[0], b[1]); Sound.play('level'); setTool({ k: 'inspect' }); return;
-  }
-  apply1(a, b);
-};
-
 /* =====================================================================
    38. SWAT HQ, MORE SCHOOLS AND DECORATIONS
    ===================================================================== */
 Object.assign(ART, {
   swat: { s: 2, v: 1, h: 56, fn(V, l) {
-    V.gnd(0, 0, 32, 32, PAVE); V.gnd(0, 24, 32, 8, TARMAC); const H = 13 + l * 4, c = 0x37474f;
-    V.box(2, 2, 0, 28, 20, H, c, { f: ANY(RECT(11, 0, 6, 6, 0x1c2a2e), stripes(0xffc73a, H - 3, H - 1), WN(0x5b7f95, { su: 4, sv: 5, ov: 2 })), tf: RIM(0xffc73a, 0x26333a) });
+    V.gnd(0, 0, 32, 32, PAVE); V.gnd(0, 24, 32, 8, TARMAC);
+    const H = 13 + l * 4, c = 0x37474f;
+    V.box(2, 2, 0, 28, 20, H, c, {
+      f: ANY(
+        RECT(11, 0, 6, 6, 0x1c2a2e),
+        BAND(H - 3, H - 1, 0xffc73a),
+        WN(0x5b7f95, { su: 4, sv: 5, ov: 2 })
+      ),
+      tf: RIM(0xffc73a, 0x26333a)
+    });
     V.box(4, 20, 0, 24, 3, H - 4, 0x2b3a42, { f: RECT(2, 0, 20, 3, 0x101a1e) });
     V.box(12, 4, H, 8, 8, 4, 0x26333a, { tf: RIM(0xffc73a, 0x37474f) });
     for (const [x, y] of [[13, 5], [17, 5]]) V.line(x, y, H + 4, x, y, H + 12, 0x9aa6ac);
-    V.box(2, 2, H - 2, 2, 2, 2, 0x3f7fff); V.box(28, 2, H - 2, 2, 2, 2, 0xff4030);
-    for (let i = 0; i < 2 + l; i++) { V.car(4 + i * 8, 26, 0, 0x22303a); V.box(5 + i * 8, 27, 3, 1, 1, 1, 0x3f7fff); V.box(7 + i * 8, 27, 3, 1, 1, 1, 0xff4030); }
+    V.box(2, 2, H - 2, 2, 2, 2, 0x3f7fff);
+    V.box(28, 2, H - 2, 2, 2, 2, 0xff4030);
+    for (let i = 0; i < 2 + l; i++) {
+      V.car(4 + i * 8, 26, 0, 0x22303a);
+      V.box(5 + i * 8, 27, 3, 1, 1, 1, 0x3f7fff);
+      V.box(7 + i * 8, 27, 3, 1, 1, 1, 0xff4030);
+    }
     if (l > 1) V.cyl(26, 6, H, 12, 1.2, 0x9aa6ac, { top: 0xff4030 });
   } },
   kinder: { s: 1, v: 2, h: 32, fn(V, l, v) {
@@ -11952,7 +11982,7 @@ const decoCat = CATS.find(c => c.id === 'deco');
 decoCat.items = decoCat.items.concat(['statue', 'bench', 'flowerbed', 'hedge', 'slamp', 'fountain'].map(id => ({ k: 'build', t: T[id] })));
 decoCat.hint = 'Trees and props paint the ground; statues, benches, lamps, flowers, hedges and fountains are placed like buildings.';
 const svcCat = CATS.find(c => c.id === 'civic');
-svcCat.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'swat', 'fire', 'clinic', 'hospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }]);
+svcCat.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'swat', 'fire', 'clinic', 'hospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] }));
 svcCat.hint = 'Schools teach, stations protect. Call Police or Call Ambulance sends a vehicle you can watch drive there.';
 const disCat = CATS.find(c => c.id === 'dis');
 DISASTERS.push(['storm', 'Storm & Strong Wind', 'rain', 'Rain, lightning and wind that tears at trees'], ['tsunami', 'Tsunami', 'wave', 'A wave that floods the shore']);
@@ -11960,20 +11990,7 @@ disCat.items = DISASTERS.map(d => ({ k: 'disaster', t: d[0] })).concat([{ k: 'ac
 ICONS.rain = 'rain'; ICONS.wave = 'wave';
 
 /* ---------- panels: intensity, ED progress, localised cards ---------- */
-const itemCard1 = itemCard;
-itemCard = function (it, i) {
-  if (it.k === 'call') {
-    const E = EMG[it.t], on = sameTool(it, tool);
-    return `<button class="item" data-item="${i}" aria-pressed="${on}"><div class="pic">${icon(it.t === 'police' ? 'siren' : 'medic', 4)}</div><b>${t(E.name)}</b><em class="${canPay(E.cost) ? '' : 'bad'}">${City.w.sandbox ? '—' : money(E.cost)}</em><small>${it.t === 'police' ? 'Needs a police or SWAT base' : 'Needs a clinic or hospital'}</small></button>`;
-  }
-  if (it.k === 'disaster') {
-    const locked = it.t === 'atom' && !Light.edReady && !City.w.sandbox;
-    const html = itemCard1(it, i);
-    if (!locked) return html.replace(/<b>[^<]*<\/b>/, `<b>${esc(disName(it.t))}</b>`);
-    return `<button class="item locked" data-item="${i}" aria-pressed="false" disabled><div class="pic">${thumbOf(it)}<span class="lock">${icon('padlock', 2)}</span></div><b>${esc(disName(it.t))}</b><em>ED</em><small class="req">${fmt(Light.earned)} / 4,000 ⚡</small></button>`;
-  }
-  return itemCard1(it, i);
-};
+// Disasters are available without Lighting/ED currency requirements.
 const thumbOf0 = thumbOf;
 thumbOf = function (it) {
   if (it.k === 'disaster') return icon({ atom: 'atom', fire: 'fire', quake: 'quake', tornado: 'tornado', meteor: 'meteor', storm: 'rain', tsunami: 'wave' }[it.t] || 'warn', 4);
@@ -11983,14 +12000,17 @@ thumbOf = function (it) {
 const drawDock2 = drawDock;
 drawDock = function () {
   drawDock2();
-  const sub = $('#sub'); if (sub.hidden || openCat !== CATS.findIndex(c => c.id === 'dis')) return;
+  const sub = $('#sub');
+  const disasterIndex = CATS.findIndex(c => c.id === 'dis');
+  if (!City.w || !City.drawer || !sub || openCat !== disasterIndex) return;
+  // The disaster category must stay visible while its controls are attached.
+  sub.hidden = false;
   const head = sub.querySelector('#subhead');
   if (head && !head.querySelector('.ints')) {
     head.insertAdjacentHTML('beforeend', `<div class="ints"><span>${t('intensity')}</span>${[1, 2, 3, 4].map(k => {
-      const lock = k === 4 && !Light.edReady && !City.w.sandbox;
-      return `<button data-int="${k}" aria-pressed="${City.intensity === k}" ${lock ? 'disabled title="ED: 4,000 ⚡"' : ''}>${lock ? icon('padlock', 1) : ''}${t('int.' + k)}</button>`;
+      return `<button data-int="${k}" aria-pressed="${City.intensity === k}">${t('int.' + k)}</button>`;
     }).join('')}</div>`);
-    head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; if (+b.dataset.int === 4 && !Light.edReady && !City.w.sandbox) return edBlocked(); setIntensity(+b.dataset.int); });
+    head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; setIntensity(+b.dataset.int); });
   }
 };
 const plan3 = plan;
@@ -11998,19 +12018,13 @@ plan = function (a, b) {
   const p = plan3(a, b);
   if (tool.k === 'disaster') {
     const I = City.intensity;
-    if ((tool.t === 'atom' || City.intensity === 4) && !Light.edReady && !City.w.sandbox) return { tiles: [], jobs: [], cost: 0, n: 0, text: '', bad: t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)) };
     p.text = `${disName(tool.t)} · ${t('int.' + I)}`;
     if (tool.t === 'tsunami') p.text += ` · ~${(3 + 27 * clamp(0.28 + INT_K[I] * 0.42, 0.2, 1.3)).toFixed(0)} m wave`;
     if (tool.t === 'storm') p.text += ` · ${14 + I * 7}s`;
   }
   return p;
 };
-const applyDis0 = apply;
-apply = function (a, b) {
-  if (tool.k === 'disaster' && tool.t === 'atom' && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  if (tool.k === 'disaster' && City.intensity === 4 && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  applyDis0(a, b);
-};
+// Disaster placement has zero currency cost; keep it independent of Lighting/ED balance.
 
 /* ---------- inspector: education tier, dispatch, ED progress ---------- */
 const drawInspector1 = drawInspector;
@@ -12023,25 +12037,10 @@ drawInspector = function () {
   if (d.eduTier) add += `<dl><dt>${t('insp.edu')}</dt><dd>${d.eduTier} / 5</dd><dt>${t('report.edu')} boost</dt><dd class="good">+${Math.round(d.eduTier * 4 + d.svc[1][Math.min(2, w.bl[b])] * 0.6)}%</dd></dl>`;
   if (d.swat) add += `<dl><dt>${t('insp.security')}</dt><dd class="good">High</dd><dt>${t('insp.dispatch')}</dt><dd>Police + fire</dd></dl>`;
   // any building can call for help; the buttons say so when no base can reach it
-  const hasPol = !!nearestStation(w, EMG.police.from, w.bx[b], w.by[b]), hasMed = !!nearestStation(w, EMG.medic.from, w.bx[b], w.by[b]);
-  add += `<div class="row" style="padding:10px 0 0"><button class="btn" data-i="callpolice" ${hasPol ? '' : 'disabled title="' + t('dispatch.none') + '"'}>${icon('siren')} ${t('tool.police')}</button><button class="btn" data-i="callmedic" ${hasMed ? '' : 'disabled title="' + t('dispatch.none') + '"'}>${icon('medic')} ${t('tool.medic')}</button></div>`;
   // the inspector redraws several times a second: update one box instead of appending again
   let box = info.querySelector('.inspx');
   if (add) { if (!box) { box = document.createElement('div'); box.className = 'inspx'; info.append(box); } if (box.last !== add) { box.last = add; box.innerHTML = add; } }
   else if (box) box.remove();
-};
-const inspectorAction1 = inspectorAction;
-inspectorAction = function (a) {
-  if ((a === 'callpolice' || a === 'callmedic') && City.sel?.b !== undefined) {
-    const w = City.w, kind = a === 'callpolice' ? 'police' : 'medic', E = EMG[kind];
-    const near = nearestStation(w, E.from, w.bx[City.sel.b], w.by[City.sel.b]);
-    if (!near) return toast(t('toast.nostation'), 'bad');
-    if (!w.sandbox && !canPay(E.cost)) return toast('Not enough cash', 'bad');
-    if (!sendUnit(kind, w.bx[City.sel.b], w.by[City.sel.b])) return toast(t('toast.nostation'), 'bad');
-    if (!w.sandbox) w.cash -= E.cost;
-    toast(t('dispatch.sent'), 'warn'); Sound.play('level'); City.dirty = true; return;
-  }
-  inspectorAction1(a);
 };
 const drawLightWin1 = drawLightWin;
 drawLightWin = function () { drawLightWin1(); };
@@ -12129,6 +12128,8 @@ ART.swat.fn = function (V, l) {
   for (let k = 0; k < 3 + l; k++) { V.car(6 + k * 12, 56, 0, 0x22303a); V.box(7 + k * 12, 57, 3, 1, 1, 1, 0x3f7fff); V.box(10 + k * 12, 57, 3, 1, 1, 1, 0xff4030); }
   for (const [x, y] of [[6, 6], [56, 6], [6, 26], [56, 26]]) V.box(x, y, H, 4, 4, 6, 0x9aa6ac);
 };
+// Keep the simulation footprint in sync with the expanded 4x4 SWAT sprite.
+DEFS[T.swat].s = ART.swat.s;
 const LANDMARKS = [
   { id: 'bigpolice', name: 'Police Citadel', cat: 'civic', cost: 120000, up: 2200, use: 12, svc: ['police', [42, 55, 70]], reqLv: 12, desc: 'World-scale HQ. Huge security coverage and emergency response' },
   { id: 'bigfire', name: 'Central Fire Command', cat: 'civic', cost: 95000, up: 1800, use: 10, svc: ['fire', [42, 55, 70]], reqLv: 10, desc: 'World-scale fire command. Answers fires fast' },
@@ -12138,13 +12139,20 @@ for (const d of LANDMARKS) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t
 DEFS[T.swat].svc = ['police', [34, 44, 56]];
 DEFS[T.swat].desc = 'Massive SWAT HQ landmark. Stronger security than police stations and it answers emergencies';
 {
-  const svc = CATS.find(c => c.id === 'civic');
-  svc.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'bigpolice', 'swat', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }, { k: 'call', t: 'trash' }]);
+  const at = CATS.findIndex(c => c.id === 'civic');
+  const make = (id, name, color, ids, hint) => ({ id, name, full: name, color, hint, items: ids.map(id => ({ k: 'build', t: T[id] })) });
+  const groups = [
+    make('education', 'Education', '#e5b85c', ['kinder', 'school', 'highschool', 'univ', 'academy'], 'Kindergarten, schools, university and academy.'),
+    make('police', 'Police & Security', '#5d8fbd', ['police', 'bigpolice', 'swat'], 'Police stations and SWAT headquarters.'),
+    make('fire', 'Fire & Rescue', '#d96b54', ['fire', 'bigfire'], 'Fire stations and central fire command.'),
+    make('medical', 'Medical', '#68a9a0', ['clinic', 'hospital', 'bighospital'], 'Clinics and hospitals.'),
+    make('civic', 'Parks & Civic', '#76a85e', ['park', 'bigpark', 'plaza'], 'Parks and public spaces.')
+  ];
+  if (at >= 0) { CATS.splice(at, 1, ...groups); const px = { education: 'education', police: 'police', fire: 'firedept', medical: 'medical', civic: 'civic' }; for (const c of groups) c.icon = px[c.id]; }
 }
 
 /* ---------- garbage trucks and trash ---------- */
-// one more vehicle set, baked with the others in core (index 14)
-EMG.trash = { sprite: 14, from: ['swat', 'bigpolice', 'police', 'fire', 'bigfire', 'clinic', 'hospital', 'bighospital'], cost: 150, name: 'tool.trash', color: '#7fbf3f' };
+// Emergency dispatch is not implemented in this build; keep litter simulation only.
 Object.assign(ICONS, { trash2: '<path d="M4 7h16l-1.4 13.4H5.4z"/><path d="M9 7V4h6v3M10 11v6M14 11v6"/>' });
 // buildings slowly fill with trash; it shows as pollution and looks untidy
 {
@@ -12178,18 +12186,6 @@ drawObjects = function (w, now, z, ox, oy, x0, y0, x1, y1) {
     for (let k = 0; k < 6; k++) { const hx = hash2(b, k), c = [0xb0a080, 0x8a8f86, 0xc9c2a8, 0x7a6a4a][hx % 4]; g.fillStyle = css(c); g.fillRect(px + ((hx >> 3) % 14) * z - 7 * z, py + ((hx >> 6) % 6) * z, Math.max(2, z * 1.6), Math.max(2, z * 1.2)); }
   }
 };
-// trucks clear trash in a radius on arrival
-const arriveUnit0 = arriveUnit;
-arriveUnit = function (c) {
-  if (c.emg === 'trash') {
-    const w = City.w; let n = 0;
-    for (let b = 0; b < w.nb; b++) if (w.bt[b] && Math.hypot(w.bx[b] - c.x, w.by[b] - c.y) < 9 && w.trash) { if (w.trash[b] > 40) { w.trash[b] = Math.max(0, w.trash[b] - 320); n++; } }
-    w.fieldDirty = true; w.netDirty = true;
-    toast(n ? `Garbage truck collected from ${n} building${n > 1 ? 's' : ''}.` : 'No trash to collect here.');
-    floatText(c.x, c.y, '- trash', '#b8e07a'); Sound.play('doze'); return;
-  }
-  arriveUnit0(c);
-};
 // trash builds up over time and clears slowly on its own in rich areas
 const dayTick1 = dayTick;
 dayTick = function (w) {
@@ -12222,6 +12218,101 @@ for (const d of [
   deco.items = deco.items.concat(['planter', 'kiosk'].map(id => ({ k: 'build', t: T[id] })));
 }
 
+
+/* ---------- Supply picker: Electricity / Water sub-panels ---------- */
+{
+  let supplyView = 'choose';
+  let supplyKind = '';
+  let visibleSupplyItems = [];
+
+  const supplyIndex = () => CATS.findIndex(c => c.id === 'supply');
+  const supplyItems = kind => {
+    const cat = CATS[supplyIndex()];
+    return (cat?.items || []).filter(it => {
+      const d = it.k === 'build' ? DEFS[it.t] : null;
+      return d && d.cat === (kind === 'power' ? 'power' : 'water');
+    });
+  };
+  const drawDockBeforeSupply = drawDock;
+  drawDock = function () {
+    drawDockBeforeSupply();
+    const idx = supplyIndex();
+    if (!City.w || !City.drawer || openCat !== idx) return;
+    const sub = $('#sub');
+    if (!sub) return;
+
+    if (supplyView === 'choose') {
+      sub.innerHTML = `
+        <div class="supply-panel supply-fade-in">
+          <div class="supply-heading"><b>Choose a supply</b><span>Select the utility you want to build.</span></div>
+          <div class="supply-choices">
+            <button class="supply-choice power" data-supply-kind="power">
+              ${icon('bolt', 3)}<b>Electricity</b><small>Power plants and generators</small>
+            </button>
+            <button class="supply-choice water" data-supply-kind="water">
+              ${icon('drop', 3)}<b>Water</b><small>Towers, wells and water plants</small>
+            </button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    visibleSupplyItems = supplyItems(supplyKind);
+    const title = supplyKind === 'power' ? 'Electricity' : 'Water';
+    sub.innerHTML = `
+      <div class="supply-panel supply-fade-in">
+        <div class="supply-heading supply-tools-heading">
+          <button class="btn supply-back" data-supply-back>← <span>Back</span></button>
+          <b>${title}</b>
+          <span>${visibleSupplyItems.length} tools</span>
+        </div>
+        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => itemCard(it, i)).join('')}</div>
+      </div>`;
+  };
+
+  const cats = $('#cats');
+  cats?.addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    const idx = supplyIndex();
+    if (+b.dataset.cat === idx) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      supplyView = 'choose';
+      supplyKind = '';
+      toggleCat(idx);
+    } else {
+      supplyView = 'choose';
+      supplyKind = '';
+    }
+  }, true);
+
+  $('#sub')?.addEventListener('click', e => {
+    if (openCat !== supplyIndex()) return;
+    const choice = e.target.closest('[data-supply-kind]');
+    const back = e.target.closest('[data-supply-back]');
+    const item = e.target.closest('[data-item]');
+    if (!choice && !back && !item) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const panel = $('#sub .supply-panel');
+    if (panel) panel.classList.add('supply-fade-out');
+    if (choice) {
+      const nextKind = choice.dataset.supplyKind;
+      setTimeout(() => { supplyKind = nextKind; supplyView = 'tools'; drawDock(); }, 170);
+    } else if (back) {
+      setTimeout(() => { supplyKind = ''; supplyView = 'choose'; drawDock(); }, 170);
+    } else if (item) {
+      const selected = visibleSupplyItems[Number(item.dataset.item)];
+      if (selected) {
+        Sound.play('tick');
+        if (!(tool.k === selected.k && tool.t === selected.t)) setTool({ ...selected }, supplyIndex());
+      }
+    }
+  }, true);
+}
+
 /* =====================================================================
    37. FULL i18n DICTIONARY (7 languages, identical key sets)
    Generated by /tmp script; edit game sources, not this file by hand.
@@ -12248,7 +12339,11 @@ Object.assign(I18N, {
   "cat.zones": "Zones",
   "cat.roads": "Roads",
   "cat.supply": "Supply",
-  "cat.civic": "Services",
+  "cat.civic": "Parks & Civic",
+  "cat.education": "Education",
+  "cat.police": "Police & Security",
+  "cat.fire": "Fire & Rescue",
+  "cat.medical": "Medical",
   "cat.deco": "Decorations",
   "cat.dis": "Disasters",
   "cat.tools": "Tools",
@@ -12731,7 +12826,11 @@ Object.assign(I18N, {
   "cat.zones": "Phân khu",
   "cat.roads": "Đường",
   "cat.supply": "Tiện ích",
-  "cat.civic": "Dịch vụ",
+  "cat.civic": "Công viên & Công cộng",
+  "cat.education": "Giáo dục",
+  "cat.police": "Cảnh sát & An ninh",
+  "cat.fire": "Cứu hỏa & Cứu nạn",
+  "cat.medical": "Y tế",
   "cat.deco": "Trang trí",
   "cat.dis": "Thảm hoạ",
   "cat.tools": "Công cụ",

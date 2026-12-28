@@ -11,7 +11,13 @@ Object.assign(ICONS, {
   meteor: ['.......oy', '......oyy', '.....oy..', '..kkkoy..', '.kSSsk...', 'kSSSsSk..', 'kSsSSSk..', '.kSSSk...', '..kkk....'],
   zones: ['gggg.bbbb', 'gggg.bbbb', 'gggg.bbbb', '.........', 'yyyy.cccc', 'yyyy.cccc', 'yyyy.cccc'],
   tree: ['...gg....', '..gGgg...', '.gGGGgg..', '.gGGgGg..', '..gGgg...', '...nn....', '...nn....', '..nnnn...'],
-  lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk']
+  lock: ['..kkkk...', '.kk..kk..', '.kk..kk..', 'kkkkkkkkk', 'kkkyykkkk', 'kkkyykkkk', 'kkkkkkkkk', 'kkkkkkkkk'],
+  education: ['..bbbb...', '.bwwwwb..', 'bwwyywwb.', 'bwwyywwb.', 'bwwwwwwb.', 'bbbbbbbbb', '..b..b...', '..bbbbb..'],
+  police: ['...bbbb...', '..bwwwwb..', '.bwwyywwb.', '.bwwwwwwb.', '..bwwwwb..', '...bwwb...', '..bbbbbbb..'],
+  medical: ['...rrrr...', '..rrrrrr..', 'rrrrrrrrrr', 'rrrrrrrrrr', '...rrrr...', '...rrrr...'],
+  civic: ['...ggg...', '..ggggg..', '.ggggggg.', '..nn.nn..', '..nn.nn..', '.nnn.nnn.'],
+  firedept: ['...rrrr...', '..rrrrrr..', '.rwwrrwwr.', '.rrrrrrrr.', '..rrrrrr..', '...r..r...'],
+  decoicon: ['...ggg...', '..gGGGg..', '.gGGGGGg.', '..gGGGg..', '...nnn...'],
 });
 Object.assign(TOOLINFO, { dezone: ['Dezone', 'close', 'Drag over empty zone tiles to clear them.'], up: ['Upgrade', 'up', 'Raises roads, plants and services a level. Homes and businesses upgrade themselves.'] });
 const premiumDefs = () => DEFS.filter(d => d && d.premium && !ZONE_OF[d.id]).map(d => ({ k: 'build', t: d.t }));
@@ -27,7 +33,7 @@ CATS.splice(0, CATS.length,
   { id: 'tools', name: 'Tools', color: '#b7a5e0', icon: 'lens', hint: '', items: [{ k: 'inspect' }, { k: 'doze' }, { k: 'up' }] },
   { id: 'premium', name: 'Premium', color: '#5cc0e8', icon: 'bolt', hint: 'Exclusive power for mayors with 130 ⚡. Citizens also raise Sky Towers in dense commercial zones.', items: premiumDefs(), premium: 1 }
 );
-let catPic = c => c.icon ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+let catPic = c => c.icon && ICONS[c.icon] ? icon(c.icon, 2) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : icon('warn', 2);
 function thumbOf(it) {
   if (it.k === 'zone') return thumb(Spr.zone[it.t], 64, 40); if (it.k === 'road') return thumb(Spr.road[it.t][5], 64, 40); if (it.k === 'deco') return thumb(Spr.deco[it.t][0], 64, 56);
   if (it.k === 'build') { const d = DEFS[it.t]; return thumb(Spr.b[d.id][d.id === 'wind' ? 0 : 1][0], 104, 52); }
@@ -48,22 +54,25 @@ function itemCard(it, i) {
   if (cost) em = money(cost);
   return `<button class="item" data-item="${i}" aria-pressed="${press}" ${dis}><div class="pic">${thumbOf(it)}</div><b>${esc(name)}</b>${em ? `<em class="${cost && !canPay(cost) ? 'bad' : ''}">${em}</em>` : ''}${small ? `<small>${esc(small)}</small>` : ''}</button>`;
 }
-function toolLabel() { const tt = tool; return tt.k === 'zone' ? zoneName(tt.tt) : tt.k === 'road' ? roadName(tt.tt) : tt.k === 'build' ? dName(DEFS[tt.tt]) : tt.k === 'deco' ? decoName(tt.tt) : tt.k === 'disaster' ? disName(tt.tt) : tt.k === 'inspect' ? '' : tt('tool.' + tt.k); }
+function toolLabel() { const current = tool; if (!current || current.k === 'inspect') return ''; if (current.k === 'zone') return zoneName(current.t); if (current.k === 'road') return roadName(current.t); if (current.k === 'build') return DEFS[current.t] ? dName(DEFS[current.t]) : ''; if (current.k === 'deco') return decoName(current.t); if (current.k === 'disaster') return disName(current.t); return TOOLINFO[current.k] ? t('tool.' + current.k) : ''; }
 drawDock = function () {
-  if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
+  if (!City.w) return; const open = !!City.drawer && openCat >= 0, dr = $('#drawer'); dr.hidden = !open; dr.style.setProperty('display', open ? 'flex' : 'none', 'important'); $('#bBuild').setAttribute('aria-expanded', open); $('#bBuild').innerHTML = icon('hammer', 2) + '<span>Build</span>';
   const lab = toolLabel(), bt = $('#bTool'); bt.hidden = !lab; if (lab) bt.innerHTML = `<span>${esc(lab)}</span>${icon('close', 1.5)}`; $('#bDoze').setAttribute('aria-pressed', tool.k === 'doze');
-  if (!open) return; const vis = CATS.map((c, i) => ({ c, i }));
+  if (!open) return; $('#sub').hidden = false; const vis = CATS.map((c, i) => ({ c, i }));
   $('#cats').innerHTML = vis.map(({ c, i }) => `<button class="cat" style="--k:${c.color}" data-cat="${i}" aria-expanded="${i === openCat}" title="${esc(c.full || c.name)} (${i + 1})">${catPic(c)}<span>${esc(c.name)}</span>${c.premium && !Light.premium && !City.w.sandbox ? icon('lock', 1.5) : ''}</button>`).join('');
   const c = CATS[openCat], keep = $('#items')?.scrollLeft || 0; if (!c) return; const act = c.items.find(i => sameTool(i, tool));
   const hint = act ? (act.k === 'build' ? dName(DEFS[act.t]) + '. ' + (DEFS[act.t].drag ? t('plan.drag') : t('plan.tap')) : act.k === 'zone' ? t('tool.dezone.h') : t('tool.' + act.k + '.h') || c.hint) : c.premium && !Light.premium && !City.w.sandbox ? `Premium Mode unlocks at ${Light.NEED} ⚡. You have ${Light.bal} ⚡.` : c.hint;
   $('#sub').innerHTML = `<div id="subhead"><b>${esc(c.full || c.name)}</b><span>${esc(hint)}</span></div><div id="items">${c.items.map(itemCard).join('')}</div>`; $('#items').scrollLeft = keep;
 };
-toggleCat = function (i) { if (!CATS[i]) return; Sound.play('tick'); openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
+toggleCat = function (i) { if (!CATS[i]) return; if (City.drawer && openCat === i) return; Sound.play('tick'); openCat = i; City.drawer = true; $('#menu').hidden = $('#report').hidden = true; drawDock(); };
 const setTool0 = setTool;
-setTool = function (tt, cat = -1) { setTool0(tt, cat); if (tt.k !== 'inspect' && (innerWidth <= 760 || tt.k === 'disaster')) City.drawer = false; drawDock(); };
+setTool = function (nextTool, cat = -1) {
+  // Selecting a tool must not implicitly close the category drawer, including on narrow screens.
+  setTool0(nextTool, cat);
+};
 const closeTools0 = closeTools;
 closeTools = function () { closeTools0(); City.drawer = false; for (const s of ['#demand', '#lightwin']) $(s).hidden = true; };
-function toggleDrawer() { if (City.drawer && openCat >= 0) City.drawer = false; else { City.drawer = true; if (openCat < 0) openCat = 0; } Sound.play('tick'); drawDock(); }
+function toggleDrawer() { const isOpen = !!City.drawer; City.drawer = !isOpen; if (City.drawer && openCat < 0) openCat = 0; drawDock(); Sound.play('tick'); }
 
 /* ---------- demand meter and Lighting panels ---------- */
 function drawDemand() {

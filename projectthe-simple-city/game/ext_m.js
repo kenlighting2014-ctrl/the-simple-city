@@ -18,14 +18,6 @@ lightTick = function (w) { const b = Light.bal; lightTick0(w); if (Light.bal !==
 City.intensity = +(localStorage.getItem('simplecity.intensity') || 2);
 const INT_K = [0, 0.55, 1, 1.6, 2.4]; // destructive force per intensity
 function setIntensity(v) { City.intensity = clamp(v, 1, 4); localStorage.setItem('simplecity.intensity', String(City.intensity)); if (!$('#drawer').hidden) drawDock(); }
-/** Extreme force and the Atomic Bomb are the ED tier. */
-function edBlocked(what) {
-  if (Light.edReady || City.w?.sandbox) return false;
-  toast(t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)), 'warn');
-  $('#edbar') && ($('#edbar').hidden = false);
-  return true;
-}
-
 /* ---------- Storm & Strong Wind ---------- */
 Disaster.storm = function (w, x, y) {
   const I = City.intensity, k = INT_K[I];
@@ -219,7 +211,7 @@ const decoCat = CATS.find(c => c.id === 'deco');
 decoCat.items = decoCat.items.concat(['statue', 'bench', 'flowerbed', 'hedge', 'slamp', 'fountain'].map(id => ({ k: 'build', t: T[id] })));
 decoCat.hint = 'Trees and props paint the ground; statues, benches, lamps, flowers, hedges and fountains are placed like buildings.';
 const svcCat = CATS.find(c => c.id === 'civic');
-svcCat.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'swat', 'fire', 'clinic', 'hospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] })).concat([{ k: 'call', t: 'police' }, { k: 'call', t: 'medic' }]);
+svcCat.items = ['kinder', 'school', 'highschool', 'univ', 'academy', 'police', 'swat', 'fire', 'clinic', 'hospital', 'park', 'bigpark', 'plaza'].map(id => ({ k: 'build', t: T[id] }));
 svcCat.hint = 'Schools teach, stations protect. Call Police or Call Ambulance sends a vehicle you can watch drive there.';
 const disCat = CATS.find(c => c.id === 'dis');
 DISASTERS.push(['storm', 'Storm & Strong Wind', 'rain', 'Rain, lightning and wind that tears at trees'], ['tsunami', 'Tsunami', 'wave', 'A wave that floods the shore']);
@@ -227,20 +219,7 @@ disCat.items = DISASTERS.map(d => ({ k: 'disaster', t: d[0] })).concat([{ k: 'ac
 ICONS.rain = 'rain'; ICONS.wave = 'wave';
 
 /* ---------- panels: intensity, ED progress, localised cards ---------- */
-const itemCard1 = itemCard;
-itemCard = function (it, i) {
-  if (it.k === 'call') {
-    const E = EMG[it.t], on = sameTool(it, tool);
-    return `<button class="item" data-item="${i}" aria-pressed="${on}"><div class="pic">${icon(it.t === 'police' ? 'siren' : 'medic', 4)}</div><b>${t(E.name)}</b><em class="${canPay(E.cost) ? '' : 'bad'}">${City.w.sandbox ? '—' : money(E.cost)}</em><small>${it.t === 'police' ? 'Needs a police or SWAT base' : 'Needs a clinic or hospital'}</small></button>`;
-  }
-  if (it.k === 'disaster') {
-    const locked = it.t === 'atom' && !Light.edReady && !City.w.sandbox;
-    const html = itemCard1(it, i);
-    if (!locked) return html.replace(/<b>[^<]*<\/b>/, `<b>${esc(disName(it.t))}</b>`);
-    return `<button class="item locked" data-item="${i}" aria-pressed="false" disabled><div class="pic">${thumbOf(it)}<span class="lock">${icon('padlock', 2)}</span></div><b>${esc(disName(it.t))}</b><em>ED</em><small class="req">${fmt(Light.earned)} / 4,000 ⚡</small></button>`;
-  }
-  return itemCard1(it, i);
-};
+// Disasters are available without Lighting/ED currency requirements.
 const thumbOf0 = thumbOf;
 thumbOf = function (it) {
   if (it.k === 'disaster') return icon({ atom: 'atom', fire: 'fire', quake: 'quake', tornado: 'tornado', meteor: 'meteor', storm: 'rain', tsunami: 'wave' }[it.t] || 'warn', 4);
@@ -250,14 +229,17 @@ thumbOf = function (it) {
 const drawDock2 = drawDock;
 drawDock = function () {
   drawDock2();
-  const sub = $('#sub'); if (sub.hidden || openCat !== CATS.findIndex(c => c.id === 'dis')) return;
+  const sub = $('#sub');
+  const disasterIndex = CATS.findIndex(c => c.id === 'dis');
+  if (!City.w || !City.drawer || !sub || openCat !== disasterIndex) return;
+  // The disaster category must stay visible while its controls are attached.
+  sub.hidden = false;
   const head = sub.querySelector('#subhead');
   if (head && !head.querySelector('.ints')) {
     head.insertAdjacentHTML('beforeend', `<div class="ints"><span>${t('intensity')}</span>${[1, 2, 3, 4].map(k => {
-      const lock = k === 4 && !Light.edReady && !City.w.sandbox;
-      return `<button data-int="${k}" aria-pressed="${City.intensity === k}" ${lock ? 'disabled title="ED: 4,000 ⚡"' : ''}>${lock ? icon('padlock', 1) : ''}${t('int.' + k)}</button>`;
+      return `<button data-int="${k}" aria-pressed="${City.intensity === k}">${t('int.' + k)}</button>`;
     }).join('')}</div>`);
-    head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; if (+b.dataset.int === 4 && !Light.edReady && !City.w.sandbox) return edBlocked(); setIntensity(+b.dataset.int); });
+    head.querySelector('.ints').addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; setIntensity(+b.dataset.int); });
   }
 };
 const plan3 = plan;
@@ -265,19 +247,13 @@ plan = function (a, b) {
   const p = plan3(a, b);
   if (tool.k === 'disaster') {
     const I = City.intensity;
-    if ((tool.t === 'atom' || City.intensity === 4) && !Light.edReady && !City.w.sandbox) return { tiles: [], jobs: [], cost: 0, n: 0, text: '', bad: t('toast.noed', fmt(Light.ED - Light.earned), fmt(Light.earned)) };
     p.text = `${disName(tool.t)} · ${t('int.' + I)}`;
     if (tool.t === 'tsunami') p.text += ` · ~${(3 + 27 * clamp(0.28 + INT_K[I] * 0.42, 0.2, 1.3)).toFixed(0)} m wave`;
     if (tool.t === 'storm') p.text += ` · ${14 + I * 7}s`;
   }
   return p;
 };
-const applyDis0 = apply;
-apply = function (a, b) {
-  if (tool.k === 'disaster' && tool.t === 'atom' && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  if (tool.k === 'disaster' && City.intensity === 4 && !Light.edReady && !City.w.sandbox) { edBlocked(); return; }
-  applyDis0(a, b);
-};
+// Disaster placement has zero currency cost; keep it independent of Lighting/ED balance.
 
 /* ---------- inspector: education tier, dispatch, ED progress ---------- */
 const drawInspector1 = drawInspector;
@@ -290,25 +266,10 @@ drawInspector = function () {
   if (d.eduTier) add += `<dl><dt>${t('insp.edu')}</dt><dd>${d.eduTier} / 5</dd><dt>${t('report.edu')} boost</dt><dd class="good">+${Math.round(d.eduTier * 4 + d.svc[1][Math.min(2, w.bl[b])] * 0.6)}%</dd></dl>`;
   if (d.swat) add += `<dl><dt>${t('insp.security')}</dt><dd class="good">High</dd><dt>${t('insp.dispatch')}</dt><dd>Police + fire</dd></dl>`;
   // any building can call for help; the buttons say so when no base can reach it
-  const hasPol = !!nearestStation(w, EMG.police.from, w.bx[b], w.by[b]), hasMed = !!nearestStation(w, EMG.medic.from, w.bx[b], w.by[b]);
-  add += `<div class="row" style="padding:10px 0 0"><button class="btn" data-i="callpolice" ${hasPol ? '' : 'disabled title="' + t('dispatch.none') + '"'}>${icon('siren')} ${t('tool.police')}</button><button class="btn" data-i="callmedic" ${hasMed ? '' : 'disabled title="' + t('dispatch.none') + '"'}>${icon('medic')} ${t('tool.medic')}</button></div>`;
   // the inspector redraws several times a second: update one box instead of appending again
   let box = info.querySelector('.inspx');
   if (add) { if (!box) { box = document.createElement('div'); box.className = 'inspx'; info.append(box); } if (box.last !== add) { box.last = add; box.innerHTML = add; } }
   else if (box) box.remove();
-};
-const inspectorAction1 = inspectorAction;
-inspectorAction = function (a) {
-  if ((a === 'callpolice' || a === 'callmedic') && City.sel?.b !== undefined) {
-    const w = City.w, kind = a === 'callpolice' ? 'police' : 'medic', E = EMG[kind];
-    const near = nearestStation(w, E.from, w.bx[City.sel.b], w.by[City.sel.b]);
-    if (!near) return toast(t('toast.nostation'), 'bad');
-    if (!w.sandbox && !canPay(E.cost)) return toast('Not enough cash', 'bad');
-    if (!sendUnit(kind, w.bx[City.sel.b], w.by[City.sel.b])) return toast(t('toast.nostation'), 'bad');
-    if (!w.sandbox) w.cash -= E.cost;
-    toast(t('dispatch.sent'), 'warn'); Sound.play('level'); City.dirty = true; return;
-  }
-  inspectorAction1(a);
 };
 const drawLightWin1 = drawLightWin;
 drawLightWin = function () { drawLightWin1(); };

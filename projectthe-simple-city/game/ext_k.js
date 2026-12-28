@@ -3,83 +3,12 @@
    One 24x24 grid, one stroke weight, one accent: every icon inherits the
    colour of whatever it sits in, so the set reads as a family.
    ===================================================================== */
-const SVG = {
-  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.6 9.4h3.6a1.7 1.7 0 0 1 0 3.4h-2.4a1.7 1.7 0 0 0 0 3.4h3.6"/>',
-  people: '<circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.6" cy="9.2" r="2.4"/><path d="M15.4 20a5 5 0 0 1 6-4.8"/>',
-  smile: '<circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a4.6 4.6 0 0 0 7.6 0"/><path d="M9 9.4h.01M15 9.4h.01" stroke-width="2.6"/>',
-  meh: '<circle cx="12" cy="12" r="9"/><path d="M8.4 15h7.2"/><path d="M9 9.4h.01M15 9.4h.01" stroke-width="2.6"/>',
-  sad: '<circle cx="12" cy="12" r="9"/><path d="M8.2 16.4a4.6 4.6 0 0 1 7.6 0"/><path d="M9 9.4h.01M15 9.4h.01" stroke-width="2.6"/>',
-  angry: '<circle cx="12" cy="12" r="9"/><path d="M8.2 16.4a4.6 4.6 0 0 1 7.6 0M7.2 8l3.2 1.6M16.8 8l-3.2 1.6"/>',
-  cool: '<circle cx="12" cy="12" r="9"/><path d="M3.4 10h17.2M6 10v1.8a2.2 2.2 0 0 0 4.4 0V10M13.6 10v1.8a2.2 2.2 0 0 0 4.4 0V10M9 15.4h6"/>',
-  crown: '<path d="M4 18.5h16M3.4 18.5 2.4 7l5.4 3.4L12 3.6l4.2 6.8L21.6 7l-1 11.5"/>',
-  bolt: '<path d="M13.4 2 5.6 13.2h5.2L9.8 22l8.6-11.6h-5.4z" fill="currentColor" stroke="none"/>',
-  drop: '<path d="M12 2.8s6.2 6.8 6.2 10.9A6.2 6.2 0 0 1 5.8 13.7C5.8 9.6 12 2.8 12 2.8z"/>',
-  pause: '<path d="M9.2 5v14M14.8 5v14" stroke-width="3.2"/>',
-  play: '<path d="M7 4.2 19 12 7 19.8z" fill="currentColor"/>',
-  ff: '<path d="M3 5.2 11 12l-8 6.8zM12.4 5.2 20.4 12l-8 6.8z" fill="currentColor" stroke="none"/>',
-  fff: '<path d="M1.6 6.4 7.2 12l-5.6 5.6zM8.4 6.4 14 12l-5.6 5.6zM15.2 6.4 20.8 12l-5.6 5.6z" fill="currentColor" stroke="none"/>',
-  ffff: '<path d="M.8 7 5 12l-4.2 5zM6.4 7 10.6 12 6.4 17zM12 7l4.2 5L12 17zM17.6 7 21.8 12l-4.2 5z" fill="currentColor" stroke="none"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3.2 12h17.6M12 3c2.6 2.6 4 6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-6-4-9s1.4-6.4 4-9z"/>',
-  save: '<path d="M4.6 3h11.2L20 7.2V21H4.6z"/><path d="M8 3v6h7.4V3M8 21v-6.4h8V21"/>',
-  sound: '<path d="M3.6 9.2h3.2L12 5v14l-5.2-4.2H3.6z" fill="currentColor"/><path d="M15.8 9a4.4 4.4 0 0 1 0 6M18.4 6.4a8 8 0 0 1 0 11.2"/>',
-  mute: '<path d="M3.6 9.2h3.2L12 5v14l-5.2-4.2H3.6z" fill="currentColor"/><path d="M16 9.4l5 5.2M21 9.4l-5 5.2"/>',
-  layers: '<path d="M12 2.8 21 7.6l-9 4.8-9-4.8z"/><path d="M3 12.6l9 4.8 9-4.8M3 17l9 4.8 9-4.8"/>',
-  plus: '<path d="M12 4.6v14.8M4.6 12h14.8"/>',
-  minus: '<path d="M4.6 12h14.8"/>',
-  close: '<path d="M6 6l12 12M18 6L6 18"/>',
-  lens: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6 21 21"/>',
-  dozer: '<path d="M2.6 17.4h13.2M5 17.4v-5.6h6.6l3.2 5.6"/><circle cx="7" cy="19.8" r="1.7"/><circle cx="14.4" cy="19.8" r="1.7"/><path d="M19.4 7.6v9.8M19.4 7.6l2.8 3.2"/>',
-  up: '<path d="M12 20.4V6M6 12l6-6 6 6"/><path d="M3.6 22.4h16.8"/>',
-  star: '<path d="M12 2.8l2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.7l6.5-.9z" fill="currentColor"/>',
-  starOff: '<path d="M12 2.8l2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.7l6.5-.9z"/>',
-  dice: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.4"/><circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
-  warn: '<path d="M12 2.8 22 20.4H2z"/><path d="M12 9.2v5.2M12 17.6h.01" stroke-width="2.4"/>',
-  rad: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 3v5.2M4.6 16.6l4.5-2.6M19.4 16.6l-4.5-2.6"/>',
-  flag: '<path d="M5.6 2.8v18.4M5.6 4.2h13l-2.6 4.4 2.6 4.4h-13"/>',
-  map: '<path d="M9.2 3.6 3 6v15l6.2-2.4 5.6 2.4L21 18.6V3.6l-6.2 2.4z"/><path d="M9.2 3.6v15M14.8 6v15"/>',
-  tick: '<path d="M3.6 12.8 9 18.2 20.4 6.4" stroke-width="2.6"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.6 2.5c-.8.3-1.2 1-1.2 1.8v.6M11.8 17.8h.01" stroke-width="2.2"/>',
-  trash: '<path d="M3.6 6.8h16.8M9.2 6.8V3.6h5.6v3.2M5.6 6.8 6.8 21h10.4l1.2-14.2M10 10.6v6.6M14 10.6v6.6"/>',
-  hammer: '<path d="M13.6 2.6 21.4 10.4l-3.2 3.2L10.4 5.8z"/><path d="M10.8 8.2 2.6 16.4v5h5l8.2-8.2"/>',
-  fire: '<path d="M12 2.6s5.4 4.8 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-2.2 1-3.8 2.2-5 0 1.6.8 2.8 1.9 2.8C12 10 12 6 12 2.6z"/>',
-  quake: '<path d="M1.6 15.4h4.2l2.2-5.6 3 9.6 3-13.6 2.4 9.6h5.8"/>',
-  tornado: '<path d="M2.6 4.4h18.8M4.6 8.6h14.8M7.2 12.8h9.6M9.6 17h4.8M11.2 20.6h2"/>',
-  meteor: '<circle cx="15.4" cy="15.4" r="4.8"/><path d="M11.6 11.6 3 3M13.4 8 8.4 3M8 13.4 3 8.4"/>',
-  zones: '<rect x="2.8" y="2.8" width="8" height="8" rx="1.4"/><rect x="13.2" y="2.8" width="8" height="8" rx="1.4"/><rect x="2.8" y="13.2" width="8" height="8" rx="1.4"/><rect x="13.2" y="13.2" width="8" height="8" rx="1.4"/>',
-  tree: '<path d="M12 2.6 17.4 10h-2.8l4 6.2H5.4l4-6.2H6.6z" fill="currentColor"/><path d="M12 16.2V21.4"/>',
-  lock: '<rect x="4.4" y="10.2" width="15.2" height="11" rx="2.4"/><path d="M8 10.2V7a4 4 0 0 1 8 0v3.2M12 14.4v3"/>',
-  padlock: '<rect x="4.4" y="10.2" width="15.2" height="11" rx="2.4"/><path d="M8 10.2V7a4 4 0 0 1 8 0v3.2M12 14.4v3"/>',
-  sun: '<circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M19.2 4.8l-2.1 2.1M6.9 17.1l-2.1 2.1"/>',
-  moon: '<path d="M20.4 14.8A8.8 8.8 0 0 1 9.2 3.6a8.8 8.8 0 1 0 11.2 11.2z"/>',
-  daynight: '<circle cx="7.6" cy="12" r="4.2"/><path d="M7.6 2.6v2.4M7.6 19v2.4M1.6 12H4M2.6 6.6l1.7 1.7M2.6 17.4l1.7-1.7"/><path d="M18.6 5.4a6.6 6.6 0 0 0 0 13.2 7 7 0 0 1 0-13.2z" fill="currentColor"/>',
-  atom: '<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4.4"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(120 12 12)"/>',
-  folder: '<path d="M2.8 5.6h6.4l2.2 3.2h9.8v11.6H2.8z"/>',
-  gear: '<circle cx="12" cy="12" r="3.4"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4M4.8 4.8l2.4 2.4M16.8 16.8l2.4 2.4M19.2 4.8l-2.4 2.4M7.2 16.8l-2.4 2.4"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.6V12l3.8 2.4"/>',
-  lang: '<path d="M2.6 6.2h11M8.2 3.2v3c0 4.4-2.2 7.6-5.6 9M5.4 11.4c1.2 3 3.8 5.2 7 6.2"/><path d="M12.6 21l4.2-10.4 4.2 10.4M14.2 17.2h5.2"/>',
-  music: '<path d="M9 18.4V5.2l11.4-2v13.2"/><circle cx="6.4" cy="18.4" r="2.6"/><circle cx="17.8" cy="16.4" r="2.6"/>',
-  siren: '<path d="M6.8 15.4v-3.6a5.2 5.2 0 0 1 10.4 0v3.6"/><path d="M3.6 15.4h16.8v3.6H3.6zM12 2.6v2.6M4.6 6.2l1.8 1.8M19.4 6.2l-1.8 1.8"/>',
-  medic: '<path d="M2.8 17.6V9h11l4.2 4.2h3.2v4.4"/><circle cx="7" cy="19" r="1.9"/><circle cx="17.2" cy="19" r="1.9"/><path d="M8.4 11v3.4M6.7 12.7h3.4"/>',
-  swat: '<path d="M12 2.6 19.4 5.8v6.4c0 5-3.1 8.2-7.4 9.2-4.3-1-7.4-4.2-7.4-9.2V5.8z"/><path d="M12 8.2l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="currentColor" stroke="none"/>',
-  school: '<path d="M12 3.4 22 8.6 12 13.8 2 8.6z"/><path d="M6 11v5.2c0 1.6 2.7 3 6 3s6-1.4 6-3V11"/>',
-  statue: '<circle cx="12" cy="4.6" r="2.4"/><path d="M9 21.4h6M10.4 21.4v-6.2l-2.2-4 3.8-2 3.8 2-2.2 4v6.2"/>',
-  bench: '<path d="M2.8 12.4h18.4M4.4 12.4v6.4M19.6 12.4v6.4M2.8 8.8h18.4M6 8.8V6.4M18 8.8V6.4"/>',
-  fountain: '<path d="M12 2.6v5.6M8.4 8.2h7.2"/><path d="M3.6 15.4c0-2.2 3.8-3.4 8.4-3.4s8.4 1.2 8.4 3.4v5.6H3.6z"/><path d="M8.8 5.6c-1 1-1 2 0 3M15.2 5.6c1 1 1 2 0 3"/>',
-  lamp: '<path d="M12 21.4V8.4M8.4 21.4h7.2"/><path d="M8.6 8.4h6.8l1.2-4.6H7.4z" fill="currentColor"/>',
-  flower: '<circle cx="12" cy="7.6" r="2.4"/><circle cx="8.2" cy="11.4" r="2.4"/><circle cx="15.8" cy="11.4" r="2.4"/><path d="M12 12.6v8.8"/>',
-  rain: '<path d="M6.8 14.6a4.2 4.2 0 0 1 .6-8.4 5.8 5.8 0 0 1 11 1.6 3.6 3.6 0 0 1 .4 6.8"/><path d="M8 17.6 6.8 21M12.4 17.6 11.2 21M16.8 17.6 15.6 21"/>',
-  wave: '<path d="M2 8.4c3 0 3 3 6 3s3-3 6-3 3 3 6 3 2.4-1.6 2-2.4"/><path d="M2 15.6c3 0 3 3 6 3s3-3 6-3 3 3 6 3 2.4-1.6 2-2.4"/>',
-  crosshair: '<circle cx="12" cy="12" r="7.4"/><path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
-  book: '<path d="M4 4.6h6a2.6 2.6 0 0 1 2 1 2.6 2.6 0 0 1 2-1h6v13.8h-6a2.6 2.6 0 0 0-2 1 2.6 2.6 0 0 0-2-1H4z"/><path d="M12 5.6v13.8"/>',
-  pin: '<path d="M12 21.6s7.2-6.6 7.2-11.4a7.2 7.2 0 1 0-14.4 0C4.8 15 12 21.6 12 21.6z"/><circle cx="12" cy="10" r="2.6"/>',
-  grid: '<path d="M3.6 3.6h6.8v6.8H3.6zM13.6 3.6h6.8v6.8h-6.8zM3.6 13.6h6.8v6.8H3.6zM13.6 13.6h6.8v6.8h-6.8z"/>'
-};
+// Vector SVG icon definitions removed; UI uses pixel-art ICONS only.
 const iconURL0 = iconURL;
+// Use pixel-art assets only. Vector/SVG icon fallbacks are intentionally removed.
 icon = function (name, s = 2) {
-  const d = SVG[name]; if (!d) { const o = ICONS[name] && iconURL0(name); return o ? `<img class="px" src="${o.url}" width="${o.w * s}" height="${o.h * s}" alt="">` : ''; }
-  const px = Math.round(11 * s);
-  return `<svg class="ico" viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const o = ICONS[name] && iconURL0(name);
+  return o ? `<img class="px" src="${o.url}" width="${o.w * s}" height="${o.h * s}" alt="">` : '';
 };
 Object.assign(ICONS, {}); // the ASCII table stays only for the few world sprites that still use it
 
@@ -164,7 +93,7 @@ const ZKEY = ['', 'zone.res', 'zone.dres', 'zone.com', 'zone.dcom', 'zone.ind', 
 const zoneName = t2 => t(ZKEY[t2] || 'zone.res');
 const diffName = m => t('diff.' + m);
 const disName = id => t('dis.' + id) || id;
-const catName = c => t('cat.' + c.id) || c.full || c.name;
+const catName = c => { const key = 'cat.' + c.id, value = t(key); return value && value !== key ? value : (c.full || c.name); };
 
 /* =====================================================================
    33. SETTINGS PANEL: time mode, language, audio
@@ -245,7 +174,7 @@ drawMenu = function () {
   $('#menu').innerHTML = `<div class="bar"><b>${esc(City.w.meta.name)}</b><button class="x" data-shut="menu" aria-label="Close">${icon('close')}</button></div><div class="col"><button class="btn go" data-m="map"><span>${icon('globe')}</span>${t('menu.map')}</button><button class="btn" data-m="regions"><span>${icon('folder')}</span>${t('menu.regions')}</button><button class="btn" data-m="save"><span>${icon('save')}</span>${t('menu.save')}</button><button class="btn" data-m="report"><span>${icon('coin')}</span>${t('menu.report')}</button><button class="btn" data-m="settings"><span>${icon('gear')}</span>${t('menu.settings')}</button><button class="btn" data-m="help"><span>${icon('help')}</span>${t('menu.help')}</button></div>`;
 };
 const catPic0 = catPic;
-catPic = c => c.icon ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : thumb(Spr.b.fire[1][0], 40, 26);
+catPic = c => c.icon && ICONS[c.icon] ? icon(c.icon, 1.9) : c.id === 'roads' ? thumb(Spr.road[2][5], 40, 24) : icon('warn', 1.9);
 const drawDock1 = drawDock;
 drawDock = function () {
   drawDock1();
