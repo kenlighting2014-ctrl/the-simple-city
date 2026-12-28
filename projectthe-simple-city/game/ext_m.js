@@ -229,7 +229,11 @@ thumbOf = function (it) {
 const drawDock2 = drawDock;
 drawDock = function () {
   drawDock2();
-  const sub = $('#sub'); if (sub.hidden || openCat !== CATS.findIndex(c => c.id === 'dis')) return;
+  const sub = $('#sub');
+  const disasterIndex = CATS.findIndex(c => c.id === 'dis');
+  if (!City.w || !City.drawer || !sub || openCat !== disasterIndex) return;
+  // The disaster category must stay visible while its controls are attached.
+  sub.hidden = false;
   const head = sub.querySelector('#subhead');
   if (head && !head.querySelector('.ints')) {
     head.insertAdjacentHTML('beforeend', `<div class="ints"><span>${t('intensity')}</span>${[1, 2, 3, 4].map(k => {
