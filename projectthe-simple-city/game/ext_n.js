@@ -170,10 +170,13 @@ for (const d of [
   const supplyIndex = () => CATS.findIndex(c => c.id === 'supply');
   const supplyItems = kind => {
     const cat = CATS[supplyIndex()];
-    return (cat?.items || []).filter(it => {
+    const buildings = (cat?.items || []).filter(it => {
       const d = it.k === 'build' ? DEFS[it.t] : null;
       return d && d.cat === (kind === 'power' ? 'power' : 'water');
     });
+    return kind === 'water'
+      ? [{ k: 'utility', t: 'pipe' }, ...buildings]
+      : [{ k: 'utility', t: 'cable' }, ...buildings, { k: 'build', t: T.utilityPole }, { k: 'build', t: T.highVoltagePole }];
   };
   const drawDockBeforeSupply = drawDock;
   drawDock = function () {
@@ -208,7 +211,7 @@ for (const d of [
           <b>${title}</b>
           <span>${visibleSupplyItems.length} tools</span>
         </div>
-        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => itemCard(it, i)).join('')}</div>
+        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => { const utility = it.k === 'utility'; const d = it.k === 'build' ? DEFS[it.t] : null; const name = utility ? (it.t === 'pipe' ? 'Underground Water Pipe' : 'Underground Power Cable') : d.name; const cost = utility ? (it.t === 'pipe' ? 12 : 16) : d.cost; const pixel = utility ? (it.t === 'pipe' ? '<span class="utility-pixel pipe">▦</span>' : '<span class="utility-pixel cable">▥</span>') : thumb(Spr.b[d.id][it.t === T.wind ? 0 : 1][0], 104, 66); return '<button class="item" data-item="' + i + '" aria-pressed="' + (tool.k === it.k && tool.t === it.t) + '"><div class="pic">' + pixel + '</div><b>' + esc(name) + '</b><em>' + money(cost) + '</em><small>' + (utility ? 'Drag to lay a connected underground route' : esc(d.desc || '')) + '</small></button>'; }).join('')}</div>
       </div>`;
   };
 
