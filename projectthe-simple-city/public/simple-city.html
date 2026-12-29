@@ -12003,7 +12003,28 @@ svcCat.hint = 'Schools teach, stations protect. Call Police or Call Ambulance se
 const disCat = CATS.find(c => c.id === 'dis');
 DISASTERS.push(['storm', 'Storm & Strong Wind', 'rain', 'Rain, lightning and wind that tears at trees'], ['tsunami', 'Tsunami', 'wave', 'A wave that floods the shore']);
 disCat.items = DISASTERS.map(d => ({ k: 'disaster', t: d[0] })).concat([{ k: 'action', t: 'rubble' }, { k: 'action', t: 'decon' }, { k: 'action', t: 'rand' }]);
-ICONS.rain = 'rain'; ICONS.wave = 'wave';
+ICONS.rain = [
+  '...kkkk..',
+  '..ksssskk',
+  '.kssssssk',
+  'ksssssssk',
+  'ksssssssk',
+  '.ksssk.k.',
+  '..b..b...',
+  '.b...b...',
+  '..b......'
+];
+ICONS.wave = [
+  '.........',
+  '.........',
+  '..bbbb...',
+  '.bccccb..',
+  'bbbbbbbbb',
+  'kccccccck',
+  '.kbbbbbk.',
+  '..kkkkk..',
+  '.........'
+];
 
 /* ---------- panels: intensity, ED progress, localised cards ---------- */
 // Disasters are available without Lighting/ED currency requirements.
