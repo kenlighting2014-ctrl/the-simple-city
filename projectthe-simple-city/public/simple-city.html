@@ -16173,10 +16173,9 @@ const pixelText1 = pixelText;
             if (sd <= 80) link(src, poles[i], true);
           }
           // Short service drops connect nearby residential blocks automatically.
-          let connected = 0;
           for (const h of homes) {
             const d = Math.abs(h[0] - poles[i][0]) + Math.abs(h[1] - poles[i][1]);
-            if (d <= 5 && connected++ < 5) link(poles[i], h, true);
+            if (d <= 5) link(poles[i], h, true);
           }
         }
         g.restore(); g.globalAlpha = 1;
