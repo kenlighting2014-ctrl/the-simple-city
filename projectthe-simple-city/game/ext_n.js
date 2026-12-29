@@ -257,3 +257,149 @@ for (const d of [
     }
   }, true);
 }
+
+
+/* ---------- SIMPLE CITY: underground water and power networks ---------- */
+{
+  const utilityPrices = { pipe: 12, cable: 16 };
+  Object.assign(ART, {
+    utilityPole: { s: 1, v: 1, h: 48, fn(V) {
+      V.gnd(5, 5, 6, 6, 0x777d78);
+      V.cyl(8, 8, 0, 35, 1.5, 0x8a6845, { top: 0xb38a5b });
+      V.box(3, 7, 32, 10, 2, 2, 0x8a6845);
+      V.box(4, 6, 34, 1, 1, 2, 0xd8d0ad);
+      V.box(11, 6, 34, 1, 1, 2, 0xd8d0ad);
+    } },
+    highVoltagePole: { s: 1, v: 1, h: 64, fn(V) {
+      V.gnd(5, 5, 6, 6, 0x777d78);
+      V.line(8, 8, 0, 8, 8, 48, 0x8c969d);
+      V.line(1, 8, 39, 15, 8, 39, 0x8c969d);
+      V.line(3, 8, 43, 13, 8, 43, 0x8c969d);
+      for (const x of [2, 8, 14]) { V.line(x, 8, 39, x, 8, 45, 0x454f58); V.dot(x, 8, 45, 0x4d91c7); }
+    } }
+  });
+  for (const d of [
+    { id: 'utilityPole', name: 'Utility Pole', cat: 'power', cost: 180, up: 2, desc: 'Above-ground electricity distribution pole' },
+    { id: 'highVoltagePole', name: 'High-Voltage Pole', cat: 'power', cost: 650, up: 6, desc: 'High-voltage transmission pole' }
+  ]) { d.t = DEFS.length; d.s = ART[d.id].s; T[d.id] = d.t; DEFS.push(d); }
+
+  function ensureUtility(w) {
+    if (!w.pipe) w.pipe = new Uint8Array(w.N);
+    if (!w.cable) w.cable = new Uint8Array(w.N);
+    if (!w.pipeCells) w.pipeCells = new Set();
+    if (!w.cableCells) w.cableCells = new Set();
+    if (!w.pipeComp) w.pipeComp = new Int32Array(w.N);
+    if (!w.cableComp) w.cableComp = new Int32Array(w.N);
+  }
+  function rebuildUtilityNetworks(w) {
+    ensureUtility(w);
+    for (const kind of ['pipe', 'cable']) {
+      const bits = kind === 'pipe' ? w.pipe : w.cable;
+      const cells = kind === 'pipe' ? w.pipeCells : w.cableCells;
+      const comp = kind === 'pipe' ? w.pipeComp : w.cableComp;
+      comp.fill(0); let id = 0; const stack = [];
+      for (const start of cells) {
+        if (!bits[start] || comp[start]) continue;
+        comp[start] = ++id; stack.push(start);
+        while (stack.length) {
+          const q = stack.pop(), x = q % w.n, y = (q / w.n) | 0;
+          const near = [x ? q - 1 : -1, x + 1 < w.n ? q + 1 : -1, y ? q - w.n : -1, y + 1 < w.n ? q + w.n : -1];
+          for (const v of near) if (v >= 0 && bits[v] && !comp[v]) { comp[v] = id; stack.push(v); }
+        }
+      }
+    }
+    w.utilityDirty = false;
+  }
+  World.prototype.setUtility = function(kind, x, y) {
+    ensureUtility(this);
+    if (!this.inside(x, y)) return false;
+    const q = y * this.n + x, bits = kind === 'pipe' ? this.pipe : this.cable;
+    const cells = kind === 'pipe' ? this.pipeCells : this.cableCells;
+    if (bits[q]) return false;
+    bits[q] = 1; cells.add(q); this.utilityDirty = true;
+    return true;
+  };
+  World.prototype.utilityComponentNear = function(b, kind) {
+    ensureUtility(this);
+    if (this.utilityDirty) rebuildUtilityNetworks(this);
+    const d = DEFS[this.bt[b]], x = this.bx[b], y = this.by[b], s = d.s;
+    const bits = kind === 'pipe' ? this.pipe : this.cable;
+    const comp = kind === 'pipe' ? this.pipeComp : this.cableComp;
+    for (let yy = y - 1; yy <= y + s; yy++) for (let xx = x - 1; xx <= x + s; xx++) {
+      if (xx < 0 || yy < 0 || xx >= this.n || yy >= this.n) continue;
+      if (xx >= x && xx < x + s && yy >= y && yy < y + s) continue;
+      const q = yy * this.n + xx;
+      if (bits[q] && comp[q]) return comp[q];
+    }
+    return 0;
+  };
+
+  const packBeforeUtility = packCity;
+  packCity = function(w) {
+    const obj = JSON.parse(packBeforeUtility(w));
+    ensureUtility(w);
+    obj.utilityRoutes = {
+      pipe: Array.from(w.pipeCells),
+      cable: Array.from(w.cableCells)
+    };
+    return JSON.stringify(obj);
+  };
+  const unpackBeforeUtility = unpackCity;
+  unpackCity = async function(json, onProgress) {
+    const w = await unpackBeforeUtility(json, onProgress);
+    ensureUtility(w);
+    const data = JSON.parse(json).utilityRoutes || {};
+    for (const q of data.pipe || []) if (Number.isInteger(q) && q >= 0 && q < w.N) { w.pipe[q] = 1; w.pipeCells.add(q); }
+    for (const q of data.cable || []) if (Number.isInteger(q) && q >= 0 && q < w.N) { w.cable[q] = 1; w.cableCells.add(q); }
+    rebuildUtilityNetworks(w);
+    return w;
+  };
+
+  const planBeforeUtility = plan;
+  plan = function(a, b) {
+    if (tool.k !== 'utility') return planBeforeUtility(a, b);
+    const w = City.w, p = { tiles: [], jobs: [], cost: 0, text: '', bad: '' };
+    ensureUtility(w);
+    const kind = tool.t, bits = kind === 'pipe' ? w.pipe : w.cable, price = utilityPrices[kind];
+    let left = w.sandbox ? Infinity : w.cash;
+    for (const [x, y] of roadLine(a, b)) {
+      if (!w.inside(x, y) || w.blocked(y * w.n + x)) { p.tiles.push({ x, y, k: 'bad' }); continue; }
+      const q = y * w.n + x;
+      if (bits[q]) { p.tiles.push({ x, y, k: 'old' }); continue; }
+      if (left < price) { p.tiles.push({ x, y, k: 'bad' }); p.bad = t('plan.cash'); continue; }
+      left -= price; p.cost += price; p.jobs.push([x, y]); p.tiles.push({ x, y, k: 'ok' });
+    }
+    p.n = p.jobs.length;
+    p.text = p.n ? p.n + (kind === 'pipe' ? ' pipe tiles' : ' cable tiles') : '';
+    if (!p.n && !p.bad) p.bad = 'Route already exists or terrain is blocked.';
+    return p;
+  };
+  const applyBeforeUtility = apply;
+  apply = function(a, b) {
+    if (tool.k !== 'utility') return applyBeforeUtility(a, b);
+    const w = City.w, p = plan(a, b);
+    if (!p.n) { toast(p.bad || 'No route placed.', 'bad'); Sound.play('bad'); return; }
+    for (const [x, y] of p.jobs) w.setUtility(tool.t, x, y);
+    pay(p.cost); rebuildUtilityNetworks(w);
+    City.dirty = true; hudT = 0; Sound.play('place');
+    if (!w.sandbox) floatText(b[0], b[1], '-' + money(p.cost), '#ffb0a4');
+  };
+
+  const drawObjectsBeforeUtility = drawObjects;
+  drawObjects = function(w, now, z, ox, oy, x0, y0, x1, y1) {
+    ensureUtility(w);
+    if (z >= 0.42) {
+      const g = G2, n = w.n;
+      g.save(); g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
+      for (const [bits, color, alpha] of [[w.pipe, '#48b9d5', 0.58], [w.cable, '#e5bd45', 0.55]]) {
+        g.globalAlpha = alpha; g.fillStyle = color;
+        for (let q = 0; q < n * n; q++) if (bits[q]) {
+          const x = q % n, y = (q / n) | 0;
+          g.fillRect(x + 0.28, y + 0.42, 0.44, 0.16);
+        }
+      }
+      g.restore(); g.globalAlpha = 1;
+    }
+    drawObjectsBeforeUtility(w, now, z, ox, oy, x0, y0, x1, y1);
+  };
+}
