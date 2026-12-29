@@ -122,3 +122,135 @@
     }
   };
 }
+
+
+/* ---------- automatic city-wide pole grid, hidden overhead wires and utility readouts ---------- */
+{
+  const poleGridId = 0x3ffffffe;
+  const hasPole = w => {
+    if (w._poleGridCacheDay === w.day && w._poleGridCacheCount === w.nb) return w._hasPoleGrid;
+    let found = false;
+    for (let b = 0; b < w.nb; b++) {
+      const d = DEFS[w.bt[b]];
+      if (d && (d.id === 'utilityPole' || d.id === 'highVoltagePole')) { found = true; break; }
+    }
+    w._poleGridCacheDay = w.day; w._poleGridCacheCount = w.nb; w._hasPoleGrid = found;
+    return found;
+  };
+  const nearBeforePoleGrid = World.prototype.utilityComponentNear;
+  World.prototype.utilityComponentNear = function(b, kind) {
+    const underground = nearBeforePoleGrid.call(this, b, kind);
+    if (underground || kind !== 'cable') return underground;
+    // One installed distribution/transmission pole activates the automatic city grid.
+    return hasPole(this) ? poleGridId : 0;
+  };
+  const addBeforePoleGrid = World.prototype.add;
+  World.prototype.add = function(...args) {
+    this._poleGridCacheDay = -1;
+    return addBeforePoleGrid.apply(this, args);
+  };
+  const removeBeforePoleGrid = World.prototype.remove;
+  World.prototype.remove = function(...args) {
+    this._poleGridCacheDay = -1;
+    return removeBeforePoleGrid.apply(this, args);
+  };
+
+  // Draw overhead connections before building sprites, so wires naturally disappear
+  // behind houses, apartments and all other buildings.
+  const drawBeforePoleWires = drawObjects;
+  drawObjects = function(w, now, z, ox, oy, x0, y0, x1, y1) {
+    if (City.layer === 'power' && z >= 0.55) {
+      const poles = [], plants = [], homes = [];
+      for (let b = 0; b < w.nb; b++) {
+        const d = DEFS[w.bt[b]];
+        if (!d) continue;
+        const p = [w.bx[b] + d.s / 2, w.by[b] + d.s / 2];
+        if (d.id === 'utilityPole' || d.id === 'highVoltagePole') poles.push(p);
+        else if (d.cat === 'power' && d.mw) plants.push(p);
+        else if (d.cat === 'R') homes.push(p);
+      }
+      if (poles.length) {
+        const g = G2;
+        g.save(); g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
+        g.strokeStyle = '#5b4a2d'; g.fillStyle = '#e7c66d';
+        g.globalAlpha = 0.88; g.lineWidth = Math.max(0.045, 0.06 / z); g.lineCap = 'round';
+        const link = (a, b, arrowOn) => {
+          const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+          if (len < 0.01) return;
+          g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+          if (arrowOn) {
+            const t = 0.55, x = a[0] + dx * t, y = a[1] + dy * t, ux = dx / len, uy = dy / len;
+            g.beginPath(); g.moveTo(x + ux * 0.17, y + uy * 0.17);
+            g.lineTo(x - ux * 0.10 - uy * 0.09, y - uy * 0.10 + ux * 0.09);
+            g.lineTo(x - ux * 0.10 + uy * 0.09, y - uy * 0.10 - ux * 0.09); g.closePath(); g.fill();
+          }
+        };
+        // Transmission backbone: each pole links to its nearest neighbour.
+        for (let i = 0; i < poles.length; i++) {
+          let best = -1, dist = Infinity;
+          for (let j = 0; j < poles.length; j++) if (j !== i) {
+            const d = Math.abs(poles[i][0] - poles[j][0]) + Math.abs(poles[i][1] - poles[j][1]);
+            if (d < dist) { dist = d; best = j; }
+          }
+          if (best > i && dist <= 24) link(poles[i], poles[best], true);
+          // The nearest generator feeds this pole; the visible line is drawn behind sprites.
+          if (plants.length) {
+            let src = plants[0], sd = Infinity;
+            for (const p of plants) { const d = Math.abs(p[0] - poles[i][0]) + Math.abs(p[1] - poles[i][1]); if (d < sd) { sd = d; src = p; } }
+            if (sd <= 80) link(src, poles[i], true);
+          }
+          // Short service drops connect nearby residential blocks automatically.
+          let connected = 0;
+          for (const h of homes) {
+            const d = Math.abs(h[0] - poles[i][0]) + Math.abs(h[1] - poles[i][1]);
+            if (d <= 5 && connected++ < 5) link(poles[i], h, true);
+          }
+        }
+        g.restore(); g.globalAlpha = 1;
+      }
+    }
+    drawBeforePoleWires(w, now, z, ox, oy, x0, y0, x1, y1);
+  };
+
+  // Report the utility totals in engineering units instead of hiding them as percentages.
+  const commitBeforeUtilityUnits = commitStats;
+  commitStats = function(w, m) {
+    commitBeforeUtilityUnits(w, m);
+    let pS = 0, pD = 0, wS = 0, wD = 0;
+    for (let b = 0; b < w.nb; b++) {
+      const d = DEFS[w.bt[b]];
+      if (!d || (w.fl[b] & F.ABAN)) continue;
+      const level = Math.min(2, w.bl[b] | 0), pop = w.pop[b] || 0;
+      const pc = w.utilityComponentNear(b, 'cable'), wc = w.utilityComponentNear(b, 'pipe');
+      if (pc) {
+        if (d.cat === 'power' && d.mw && !(w.fl[b] & F.OFF)) pS += d.mw[level] || 0;
+        else if (d.cat !== 'power' && d.id !== 'wtower' && !(d.svc && d.svc[0] === 'park')) {
+          if (d.cat === 'R') pD += 0.05 + pop * 0.02;
+          else if (d.jobs) pD += 0.2 + pop * (d.cat === 'C' ? 0.032 : 0.048);
+          else pD += d.use || 0;
+        }
+      }
+      if (wc) {
+        if (d.cat === 'water' && d.kl && !(w.fl[b] & F.OFF) && !(w.fl[b] & F.NOP)) wS += d.kl[level] || 0;
+        else if (d.cat !== 'power' && d.cat !== 'water' && !(d.svc && d.svc[0] === 'park')) {
+          if (d.cat === 'R') wD += pop * 0.11;
+          else if (d.jobs) wD += pop * 0.06;
+          if (d.id === 'nuke') wD += 60;
+        }
+      }
+    }
+    Object.assign(w.stats, { pS, pD, wS, wD });
+  };
+  const drawHudBeforeUtilityUnits = drawHud;
+  drawHud = function(now) {
+    drawHudBeforeUtilityUnits(now);
+    const s = City.w && City.w.stats;
+    if (!s) return;
+    const fmtUnit = v => compact(v);
+    const power = document.querySelector('#sPow'), water = document.querySelector('#sWat');
+    if (power) { power.textContent = fmtUnit(s.pD) + '/' + fmtUnit(s.pS) + ' kW'; power.title = 'Electricity demand / available supply (kilowatts)'; }
+    if (water) { water.textContent = fmtUnit(s.wD) + '/' + fmtUnit(s.wS) + ' L/s'; water.title = 'Water demand / available supply (litres per second)'; }
+    power && power.classList.toggle('bad', s.pD > s.pS + 0.1);
+    water && water.classList.toggle('bad', s.wD > s.wS + 0.1);
+  };
+}
