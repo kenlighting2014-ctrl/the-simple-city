@@ -9,6 +9,7 @@ on:
       - 'projectthe-simple-city/game/**'
       - 'projectthe-simple-city/build.mjs'
       - '.github/workflows/build-simple-city.yml'
+      - '.github/workflows/build-simple-city.yml'
 
 permissions:
   contents: write
