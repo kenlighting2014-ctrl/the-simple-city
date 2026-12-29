@@ -43,7 +43,7 @@
         attachedP[b] = cable;
         let v = power.get(cable);
         if (!v) power.set(cable, v = { supply: 0, demand: 0 });
-        if (d.cat === 'power' && d.mw && !(w.fl[b] & F.OFF)) {
+        if (d.cat === 'power' && d.mw && w.net[b] && !(w.fl[b] & F.OFF)) {
           v.supply += d.mw[level] || 0;
         } else if (d.cat !== 'power' && d.id !== 'wtower' && !(d.svc && d.svc[0] === 'park')) {
           let demand = d.use || 0;
@@ -57,7 +57,7 @@
         attachedW[b] = pipe;
         let v = water.get(pipe);
         if (!v) water.set(pipe, v = { supply: 0, demand: 0 });
-        if (d.cat === 'water' && d.kl && !(w.fl[b] & F.OFF) && !(w.fl[b] & F.NOP)) {
+        if (d.cat === 'water' && d.kl && w.net[b] && !(w.fl[b] & F.OFF) && !(w.fl[b] & F.NOP)) {
           v.supply += d.kl[level] || 0;
         } else if (d.cat !== 'power' && d.cat !== 'water' && !(d.svc && d.svc[0] === 'park')) {
           let demand = 0;
