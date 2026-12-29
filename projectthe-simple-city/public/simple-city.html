@@ -9390,6 +9390,21 @@ async function createRegion() {
 }
 function wireExt() {
   $('#title').insertAdjacentHTML('afterbegin', '<i id="diffFace"></i>'); $('#bDoze').innerHTML = icon('dozer', 2); $('#bRegion').innerHTML = icon('globe') + '<span>New Region</span>'; $('#rdice').innerHTML = icon('dice');
+  // Capture category selection before the legacy delegated handler. This keeps the drawer state and selected category in sync.
+  $('#cats').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    const i = Number(b.dataset.cat);
+    if (!Number.isInteger(i) || !CATS[i]) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (City.drawer && openCat === i) return;
+    Sound.play('tick');
+    openCat = i;
+    City.drawer = true;
+    $('#menu').hidden = $('#report').hidden = true;
+    drawDock();
+  }, true);
   $('#bBuild').addEventListener('click', toggleDrawer); $('#bDoze').addEventListener('click', () => setTool(tool.k === 'doze' ? { k: 'inspect' } : { k: 'doze' }, 7)); $('#bTool').addEventListener('click', () => setTool({ k: 'inspect' }));
   $('#sub').addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (!b) return; const it = CATS[openCat].items[+b.dataset.item]; if (it.k !== 'action') return; if (it.t === 'rubble') clearRubbleAll(City.w); else if (it.t === 'decon') decontaminate(City.w); else if (!City.w.sandbox) { City.w.meta.rand = !randomOK(City.w); City.dirty = true; toast('Random disasters ' + (randomOK(City.w) ? 'on' : 'off')); } setTool({ k: 'inspect' }, openCat); });
   $('#rci').addEventListener('click', () => { const d = $('#demand'); d.hidden = !d.hidden; $('#lightwin').hidden = true; if (!d.hidden) drawDemand(); });
