@@ -392,44 +392,56 @@ for (const d of [
     if (kind && z >= 0.42) {
       const g = G2, n = w.n, bits = kind === 'pipe' ? w.pipe : w.cable;
       const cells = kind === 'pipe' ? w.pipeCells : w.cableCells;
-      const color = kind === 'pipe' ? '#48c8ee' : '#f1c64d';
-      const sources = [];
-      for (let b = 0; b < w.nb; b++) {
-        const d = DEFS[w.bt[b]];
-        if (!d) continue;
-        if ((kind === 'pipe' && d.cat === 'water' && d.kl) || (kind === 'cable' && d.cat === 'power' && d.mw))
-          sources.push([w.bx[b] + d.s / 2, w.by[b] + d.s / 2]);
-      }
-      g.save(); g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
-      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = color;
-      g.fillStyle = color; g.globalAlpha = 0.95; g.lineWidth = Math.max(0.055, 0.075 / z);
-      const arrow = (x, y, dx, dy) => {
-        const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-        const ax = x + ux * 0.18, ay = y + uy * 0.18, px = -uy * 0.10, py = ux * 0.10;
-        g.beginPath(); g.moveTo(ax + ux * 0.12, ay + uy * 0.12);
-        g.lineTo(ax - ux * 0.10 + px, ay - uy * 0.10 + py);
-        g.lineTo(ax - ux * 0.10 - px, ay - uy * 0.10 - py); g.closePath(); g.fill();
+      g.save();
+      g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      const pipe = kind === 'pipe';
+      // Draw each connected tile edge as a layered cylinder, not a flat map line.
+      const edge = (x1, y1, x2, y2) => {
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const stroke = (color, width, offsetY = 0) => {
+          g.strokeStyle = color; g.lineWidth = width / z;
+          g.beginPath(); g.moveTo(x1, y1 + offsetY); g.lineTo(x2, y2 + offsetY); g.stroke();
+        };
+        if (pipe) {
+          stroke('#102d48', 4.2);
+          stroke('#174d76', 3.0, 0.015);
+          stroke('#28a9d5', 1.75, -0.035);
+          stroke('#9beaff', 0.65, -0.085);
+        } else {
+          stroke('#171b20', 4.0);
+          stroke('#343b43', 2.8, 0.015);
+          stroke('#e0a92f', 1.35, -0.035);
+          stroke('#fff0a0', 0.45, -0.075);
+        }
+        // Pixel-style coupling collar at the midpoint of each tile segment.
+        g.fillStyle = pipe ? '#0b3554' : '#171b20';
+        g.fillRect(mx - 0.075, my - 0.15, 0.15, 0.30);
+        g.fillStyle = pipe ? '#75dcf5' : '#d6a13b';
+        g.fillRect(mx - 0.035, my - 0.13, 0.07, 0.26);
+        // Flow / current direction marker.
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len, ax = mx + ux * 0.18, ay = my + uy * 0.18;
+        g.fillStyle = pipe ? '#d8f8ff' : '#fff1b5';
+        g.beginPath(); g.moveTo(ax + ux * 0.17, ay + uy * 0.17);
+        g.lineTo(ax - ux * 0.12 - uy * 0.11, ay - uy * 0.12 + ux * 0.11);
+        g.lineTo(ax - ux * 0.12 + uy * 0.11, ay - uy * 0.12 - ux * 0.11);
+        g.closePath(); g.fill();
       };
       for (const q of cells) {
         const x = q % n, y = (q / n) | 0;
-        const near = [x + 1 < n ? q + 1 : -1, y + 1 < n ? q + n : -1];
-        for (const v of near) if (v >= 0 && bits[v]) {
-          const vx = v % n, vy = (v / n) | 0, mx = (x + vx + 1) / 2, my = (y + vy + 1) / 2;
-          g.beginPath(); g.moveTo(x + 0.5, y + 0.5); g.lineTo(vx + 0.5, vy + 0.5); g.stroke();
-          if (sources.length) {
-            let src = sources[0], best = Infinity;
-            for (const p of sources) { const d = Math.abs(p[0] - mx) + Math.abs(p[1] - my); if (d < best) { best = d; src = p; } }
-            const dx = mx - src[0], dy = my - src[1];
-            const forward = dx * (vx - x) + dy * (vy - y);
-            if (forward >= 0) arrow(mx, my, vx - x, vy - y); else arrow(mx, my, x - vx, y - vy);
-          }
-        }
+        if (x + 1 < n && bits[q + 1]) edge(x + 0.5, y + 0.5, x + 1.5, y + 0.5);
+        if (y + 1 < n && bits[q + n]) edge(x + 0.5, y + 0.5, x + 0.5, y + 1.5);
       }
-      if (!cells.size) {
-        g.globalAlpha = 0.75;
-        for (let q = 0; q < n * n; q++) if (bits[q]) g.fillRect((q % n) + 0.32, ((q / n) | 0) + 0.42, 0.36, 0.16);
+      // Small round access joints make every route read as a real buried utility line.
+      for (const q of cells) {
+        const x = q % n + 0.5, y = ((q / n) | 0) + 0.5;
+        g.fillStyle = pipe ? '#103c5d' : '#191d22';
+        g.beginPath(); g.arc(x, y, 0.105, 0, Math.PI * 2); g.fill();
+        g.fillStyle = pipe ? '#63d5f1' : '#e4b64e';
+        g.beginPath(); g.arc(x - 0.018, y - 0.025, 0.055, 0, Math.PI * 2); g.fill();
       }
-      g.restore(); g.globalAlpha = 1;
+      g.restore();
     }
     drawObjectsBeforeUtility(w, now, z, ox, oy, x0, y0, x1, y1);
   };
