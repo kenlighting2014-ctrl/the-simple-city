@@ -159,9 +159,10 @@ async function createRegion() {
 }
 function wireExt() {
   $('#title').insertAdjacentHTML('afterbegin', '<i id="diffFace"></i>'); $('#bDoze').innerHTML = icon('dozer', 2); $('#bRegion').innerHTML = icon('globe') + '<span>New Region</span>'; $('#rdice').innerHTML = icon('dice');
-  // Capture category selection before the legacy delegated handler. This keeps the drawer state and selected category in sync.
-  $('#cats').addEventListener('click', e => {
-    const b = e.target.closest('[data-cat]');
+  // Handle category clicks at document capture level so the handler survives any dock re-render.
+  document.addEventListener('click', e => {
+    const target = e.target instanceof Element ? e.target : e.target?.parentElement;
+    const b = target?.closest('#cats [data-cat]');
     if (!b) return;
     const i = Number(b.dataset.cat);
     if (!Number.isInteger(i) || !CATS[i]) return;
