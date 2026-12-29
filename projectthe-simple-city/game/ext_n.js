@@ -388,15 +388,46 @@ for (const d of [
   const drawObjectsBeforeUtility = drawObjects;
   drawObjects = function(w, now, z, ox, oy, x0, y0, x1, y1) {
     ensureUtility(w);
-    if (z >= 0.42) {
-      const g = G2, n = w.n;
+    const kind = City.layer === 'power' ? 'cable' : City.layer === 'water' ? 'pipe' : '';
+    if (kind && z >= 0.42) {
+      const g = G2, n = w.n, bits = kind === 'pipe' ? w.pipe : w.cable;
+      const cells = kind === 'pipe' ? w.pipeCells : w.cableCells;
+      const color = kind === 'pipe' ? '#48c8ee' : '#f1c64d';
+      const sources = [];
+      for (let b = 0; b < w.nb; b++) {
+        const d = DEFS[w.bt[b]];
+        if (!d) continue;
+        if ((kind === 'pipe' && d.cat === 'water' && d.kl) || (kind === 'cable' && d.cat === 'power' && d.mw))
+          sources.push([w.bx[b] + d.s / 2, w.by[b] + d.s / 2]);
+      }
       g.save(); g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
-      for (const [bits, color, alpha] of [[w.pipe, '#48b9d5', 0.58], [w.cable, '#e5bd45', 0.55]]) {
-        g.globalAlpha = alpha; g.fillStyle = color;
-        for (let q = 0; q < n * n; q++) if (bits[q]) {
-          const x = q % n, y = (q / n) | 0;
-          g.fillRect(x + 0.28, y + 0.42, 0.44, 0.16);
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = color;
+      g.fillStyle = color; g.globalAlpha = 0.95; g.lineWidth = Math.max(0.055, 0.075 / z);
+      const arrow = (x, y, dx, dy) => {
+        const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        const ax = x + ux * 0.18, ay = y + uy * 0.18, px = -uy * 0.10, py = ux * 0.10;
+        g.beginPath(); g.moveTo(ax + ux * 0.12, ay + uy * 0.12);
+        g.lineTo(ax - ux * 0.10 + px, ay - uy * 0.10 + py);
+        g.lineTo(ax - ux * 0.10 - px, ay - uy * 0.10 - py); g.closePath(); g.fill();
+      };
+      for (const q of cells) {
+        const x = q % n, y = (q / n) | 0;
+        const near = [x + 1 < n ? q + 1 : -1, y + 1 < n ? q + n : -1];
+        for (const v of near) if (v >= 0 && bits[v]) {
+          const vx = v % n, vy = (v / n) | 0, mx = (x + vx + 1) / 2, my = (y + vy + 1) / 2;
+          g.beginPath(); g.moveTo(x + 0.5, y + 0.5); g.lineTo(vx + 0.5, vy + 0.5); g.stroke();
+          if (sources.length) {
+            let src = sources[0], best = Infinity;
+            for (const p of sources) { const d = Math.abs(p[0] - mx) + Math.abs(p[1] - my); if (d < best) { best = d; src = p; } }
+            const dx = mx - src[0], dy = my - src[1];
+            const forward = dx * (vx - x) + dy * (vy - y);
+            if (forward >= 0) arrow(mx, my, vx - x, vy - y); else arrow(mx, my, x - vx, y - vy);
+          }
         }
+      }
+      if (!cells.size) {
+        g.globalAlpha = 0.75;
+        for (let q = 0; q < n * n; q++) if (bits[q]) g.fillRect((q % n) + 0.32, ((q / n) | 0) + 0.42, 0.36, 0.16);
       }
       g.restore(); g.globalAlpha = 1;
     }
