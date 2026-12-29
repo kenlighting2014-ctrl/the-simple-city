@@ -23,6 +23,23 @@
     return p;
   };
 
+  const utilityNearBeforeFootprint = World.prototype.utilityComponentNear;
+  World.prototype.utilityComponentNear = function(b, kind) {
+    const near = utilityNearBeforeFootprint.call(this, b, kind);
+    if (near) return near;
+    const d = DEFS[this.bt[b]];
+    if (!d) return 0;
+    const x = this.bx[b], y = this.by[b], bits = kind === 'pipe' ? this.pipe : this.cable;
+    const comp = kind === 'pipe' ? this.pipeComp : this.cableComp;
+    // A route directly underneath a building also connects to that building.
+    for (let yy = y; yy < y + d.s; yy++) for (let xx = x; xx < x + d.s; xx++) {
+      if (xx < 0 || yy < 0 || xx >= this.n || yy >= this.n) continue;
+      const q = yy * this.n + xx;
+      if (bits && bits[q] && comp && comp[q]) return comp[q];
+    }
+    return 0;
+  };
+
   function utilityRatiosForCity(w) {
     if (!w || typeof w.utilityComponentNear !== 'function') return;
     const power = new Map(), water = new Map();
