@@ -400,7 +400,7 @@ for (const d of [
       const edge = (x1, y1, x2, y2) => {
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
         const stroke = (color, width, offsetY = 0) => {
-          g.strokeStyle = color; g.lineWidth = width / z;
+          g.strokeStyle = color; g.lineWidth = width / (16 * z);
           g.beginPath(); g.moveTo(x1, y1 + offsetY); g.lineTo(x2, y2 + offsetY); g.stroke();
         };
         if (pipe) {
