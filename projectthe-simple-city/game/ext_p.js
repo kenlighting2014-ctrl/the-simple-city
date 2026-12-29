@@ -164,48 +164,68 @@
       for (let b = 0; b < w.nb; b++) {
         const d = DEFS[w.bt[b]];
         if (!d) continue;
-        const p = [w.bx[b] + d.s / 2, w.by[b] + d.s / 2];
-        if (d.id === 'utilityPole' || d.id === 'highVoltagePole') poles.push(p);
-        else if (d.cat === 'power' && d.mw) plants.push(p);
-        else if (d.cat === 'R') homes.push(p);
+        const p0 = [w.bx[b] + d.s / 2, w.by[b] + d.s / 2];
+        if (d.id === 'utilityPole' || d.id === 'highVoltagePole') poles.push({ p: p0, id: d.id });
+        else if (d.cat === 'power' && d.mw) plants.push(p0);
+        else if (d.cat === 'R') homes.push(p0);
       }
       if (poles.length) {
         const g = G2;
-        g.save(); g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
-        g.strokeStyle = '#5b4a2d'; g.fillStyle = '#e7c66d';
-        g.globalAlpha = 0.88; g.lineWidth = Math.max(0.045, 0.06 / z); g.lineCap = 'round';
-        const link = (a, b, arrowOn) => {
+        g.save();
+        g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
+        // Lift conductors to the cross-arm height. Building sprites are drawn afterwards,
+        // so service drops are naturally occluded behind every residential building.
+        g.translate(0, -3.65);
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        const cable = (a, b, highVoltage = false) => {
           const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
           if (len < 0.01) return;
-          g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-          if (arrowOn) {
-            const t = 0.55, x = a[0] + dx * t, y = a[1] + dy * t, ux = dx / len, uy = dy / len;
-            g.beginPath(); g.moveTo(x + ux * 0.17, y + uy * 0.17);
-            g.lineTo(x - ux * 0.10 - uy * 0.09, y - uy * 0.10 + ux * 0.09);
-            g.lineTo(x - ux * 0.10 + uy * 0.09, y - uy * 0.10 - ux * 0.09); g.closePath(); g.fill();
+          const strands = highVoltage ? [-0.20, 0, 0.20] : [-0.12, 0.12];
+          for (const off of strands) {
+            const sx = a[0] + (len > 1 ? -dy / len * off : 0);
+            const sy = a[1] + (len > 1 ? dx / len * off : off);
+            const ex = b[0] + (len > 1 ? -dy / len * off : 0);
+            const ey = b[1] + (len > 1 ? dx / len * off : off);
+            const sag = Math.min(0.62, len * 0.035);
+            const cx = (sx + ex) / 2, cy = (sy + ey) / 2 + sag;
+            g.strokeStyle = '#26313a'; g.lineWidth = 2.6 / z;
+            g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke();
+            g.strokeStyle = highVoltage ? '#b9c5cb' : '#d8bd79'; g.lineWidth = 0.85 / z;
+            g.beginPath(); g.moveTo(sx, sy - 0.025); g.quadraticCurveTo(cx, cy - 0.025, ex, ey - 0.025); g.stroke();
           }
+          // Small insulator caps at both ends make the cable visibly attach to the poles.
+          for (const pt of [a, b]) {
+            g.fillStyle = '#333d45'; g.fillRect(pt[0] - 0.11, pt[1] - 0.10, 0.22, 0.20);
+            g.fillStyle = '#e1d3a5'; g.fillRect(pt[0] - 0.045, pt[1] - 0.08, 0.09, 0.16);
+          }
+          // Animated-looking current arrow, visible only in the Power layer.
+          const t0 = 0.54, ax = a[0] + dx * t0, ay = a[1] + dy * t0;
+          const ux = dx / len, uy = dy / len;
+          g.fillStyle = '#fff0b0'; g.beginPath();
+          g.moveTo(ax + ux * 0.16, ay + uy * 0.16);
+          g.lineTo(ax - ux * 0.10 - uy * 0.09, ay - uy * 0.10 + ux * 0.09);
+          g.lineTo(ax - ux * 0.10 + uy * 0.09, ay - uy * 0.10 - ux * 0.09);
+          g.closePath(); g.fill();
         };
-        // Transmission backbone: each pole links to its nearest neighbour.
+        // Transmission backbone: every pole connects to its nearest neighbour.
         for (let i = 0; i < poles.length; i++) {
           let best = -1, dist = Infinity;
           for (let j = 0; j < poles.length; j++) if (j !== i) {
-            const d = Math.abs(poles[i][0] - poles[j][0]) + Math.abs(poles[i][1] - poles[j][1]);
+            const d = Math.abs(poles[i].p[0] - poles[j].p[0]) + Math.abs(poles[i].p[1] - poles[j].p[1]);
             if (d < dist) { dist = d; best = j; }
           }
-          if (best > i && dist <= 24) link(poles[i], poles[best], true);
-          // The nearest generator feeds this pole; the visible line is drawn behind sprites.
+          if (best > i && dist <= 24) cable(poles[i].p, poles[best].p, poles[i].id === 'highVoltagePole' || poles[best].id === 'highVoltagePole');
           if (plants.length) {
             let src = plants[0], sd = Infinity;
-            for (const p of plants) { const d = Math.abs(p[0] - poles[i][0]) + Math.abs(p[1] - poles[i][1]); if (d < sd) { sd = d; src = p; } }
-            if (sd <= 80) link(src, poles[i], true);
+            for (const p0 of plants) { const d = Math.abs(p0[0] - poles[i].p[0]) + Math.abs(p0[1] - poles[i].p[1]); if (d < sd) { sd = d; src = p0; } }
+            if (sd <= 80) cable(src, poles[i].p, poles[i].id === 'highVoltagePole');
           }
-          // Short service drops connect nearby residential blocks automatically.
           for (const h of homes) {
-            const d = Math.abs(h[0] - poles[i][0]) + Math.abs(h[1] - poles[i][1]);
-            if (d <= 5) link(poles[i], h, true);
+            const d = Math.abs(h[0] - poles[i].p[0]) + Math.abs(h[1] - poles[i].p[1]);
+            if (d <= 5) cable(poles[i].p, h, false);
           }
         }
-        g.restore(); g.globalAlpha = 1;
+        g.restore();
       }
     }
     drawBeforePoleWires(w, now, z, ox, oy, x0, y0, x1, y1);
