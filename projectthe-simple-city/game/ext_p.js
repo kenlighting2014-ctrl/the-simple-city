@@ -175,7 +175,7 @@
         g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
         // Lift conductors to the cross-arm height. Building sprites are drawn afterwards,
         // so service drops are naturally occluded behind every residential building.
-        g.translate(0, -3.65);
+        g.translate(0, -4.8);
         g.lineCap = 'round'; g.lineJoin = 'round';
         const cable = (a, b, highVoltage = false) => {
           const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
@@ -188,9 +188,9 @@
             const ey = b[1] + (len > 1 ? dx / len * off : off);
             const sag = Math.min(0.62, len * 0.035);
             const cx = (sx + ex) / 2, cy = (sy + ey) / 2 + sag;
-            g.strokeStyle = '#26313a'; g.lineWidth = 2.6 / z;
+            g.strokeStyle = '#26313a'; g.lineWidth = 2.6 / (16 * z);
             g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke();
-            g.strokeStyle = highVoltage ? '#b9c5cb' : '#d8bd79'; g.lineWidth = 0.85 / z;
+            g.strokeStyle = highVoltage ? '#b9c5cb' : '#d8bd79'; g.lineWidth = 0.85 / (16 * z);
             g.beginPath(); g.moveTo(sx, sy - 0.025); g.quadraticCurveTo(cx, cy - 0.025, ex, ey - 0.025); g.stroke();
           }
           // Small insulator caps at both ends make the cable visibly attach to the poles.
