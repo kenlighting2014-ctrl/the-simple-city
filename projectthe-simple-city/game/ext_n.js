@@ -398,47 +398,60 @@ for (const d of [
       const pipe = kind === 'pipe';
       // Draw each connected tile edge as a layered cylinder, not a flat map line.
       const edge = (x1, y1, x2, y2) => {
+        const dx = x2 - x1, dy = y2 - y1;
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const angle = Math.atan2(dy, dx);
         const stroke = (color, width, offsetY = 0) => {
           g.strokeStyle = color; g.lineWidth = width / (16 * z);
           g.beginPath(); g.moveTo(x1, y1 + offsetY); g.lineTo(x2, y2 + offsetY); g.stroke();
         };
         if (pipe) {
-          // Deep underside shadow, thick blue pipe wall and a narrow wet-looking highlight.
-          stroke('#071d31', 5.4, 0.11);
-          stroke('#102d48', 5.0);
-          stroke('#1675a5', 3.55, -0.015);
-          stroke('#35bce5', 2.15, -0.055);
-          stroke('#b7f2ff', 0.9, -0.13);
+          // A buried pressure pipe: dark trench shadow, thick coated wall,
+          // blue enamel body and two restrained specular reflections.
+          stroke('#061522', 9.0, 0.16);
+          stroke('#09283e', 8.0, 0.08);
+          stroke('#123e5b', 7.0, 0.015);
+          stroke('#1479a8', 5.2, -0.025);
+          stroke('#269fc9', 3.6, -0.075);
+          stroke('#75ddf4', 1.35, -0.15);
+          stroke('#d0f8ff', 0.55, -0.21);
         } else {
-          // Insulated cable: dark rubber sheath with a visible warm conductor stripe.
-          stroke('#101419', 5.0, 0.10);
-          stroke('#171b20', 4.6);
-          stroke('#414b55', 3.15, -0.015);
-          stroke('#e0a92f', 1.55, -0.055);
-          stroke('#fff0a0', 0.6, -0.12);
+          // Buried armoured power cable: thick black jacket, steel braid,
+          // inner insulation and a narrow copper/gold conductor glint.
+          stroke('#080b0e', 8.6, 0.14);
+          stroke('#141a20', 7.2, 0.065);
+          stroke('#303a44', 5.8, 0.005);
+          stroke('#59636c', 3.8, -0.045);
+          stroke('#b07b27', 2.15, -0.095);
+          stroke('#f0c45b', 1.0, -0.15);
+          stroke('#fff0b4', 0.45, -0.20);
         }
-        // Raised pixel-style coupling collar at each segment joint.
-        g.fillStyle = pipe ? '#0b3554' : '#171b20';
-        g.fillRect(mx - 0.095, my - 0.18, 0.19, 0.36);
-        g.fillStyle = pipe ? '#75dcf5' : '#d6a13b';
-        g.fillRect(mx - 0.045, my - 0.15, 0.09, 0.30);
-        g.fillStyle = pipe ? '#c9f8ff' : '#ffe6a0';
-        g.fillRect(mx - 0.018, my - 0.12, 0.036, 0.24);
-        // Flow / current direction marker.
-        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len, uy = dy / len, ax = mx + ux * 0.18, ay = my + uy * 0.18;
-        g.fillStyle = pipe ? '#d8f8ff' : '#fff1b5';
-        g.beginPath(); g.moveTo(ax + ux * 0.17, ay + uy * 0.17);
-        g.lineTo(ax - ux * 0.12 - uy * 0.11, ay - uy * 0.12 + ux * 0.11);
-        g.lineTo(ax - ux * 0.12 + uy * 0.11, ay - uy * 0.12 - ux * 0.11);
+        // Reinforced coupling sleeve, rotated to follow the route direction.
+        g.save();
+        g.translate(mx, my);
+        g.rotate(angle);
+        if (pipe) {
+          g.fillStyle = '#071c2b'; g.fillRect(-0.075, -0.31, 0.15, 0.62);
+          g.fillStyle = '#145477'; g.fillRect(-0.061, -0.285, 0.122, 0.57);
+          g.fillStyle = '#58c9e8'; g.fillRect(-0.025, -0.28, 0.05, 0.56);
+          g.fillStyle = '#d2f8ff'; g.fillRect(-0.012, -0.27, 0.024, 0.54);
+        } else {
+          g.fillStyle = '#080b0e'; g.fillRect(-0.085, -0.32, 0.17, 0.64);
+          g.fillStyle = '#4a535b'; g.fillRect(-0.067, -0.29, 0.134, 0.58);
+          g.fillStyle = '#b17a27'; g.fillRect(-0.035, -0.275, 0.07, 0.55);
+          g.fillStyle = '#f4cf72'; g.fillRect(-0.012, -0.26, 0.024, 0.52);
+        }
+        g.restore();
+        // Small direction marker embedded in the line, not floating above it.
+        const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        const ax = mx + ux * 0.25, ay = my + uy * 0.25;
+        g.fillStyle = pipe ? '#e0faff' : '#ffe9a5';
+        g.beginPath();
+        g.moveTo(ax + ux * 0.13, ay + uy * 0.13);
+        g.lineTo(ax - ux * 0.09 - uy * 0.075, ay - uy * 0.09 + ux * 0.075);
+        g.lineTo(ax - ux * 0.09 + uy * 0.075, ay - uy * 0.09 - ux * 0.075);
         g.closePath(); g.fill();
       };
-      for (const q of cells) {
-        const x = q % n, y = (q / n) | 0;
-        if (x + 1 < n && bits[q + 1]) edge(x + 0.5, y + 0.5, x + 1.5, y + 0.5);
-        if (y + 1 < n && bits[q + n]) edge(x + 0.5, y + 0.5, x + 0.5, y + 1.5);
-      }
       // Small round access joints make every route read as a real buried utility line.
       for (const q of cells) {
         const x = q % n + 0.5, y = ((q / n) | 0) + 0.5;
