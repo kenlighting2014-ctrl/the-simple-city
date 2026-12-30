@@ -172,10 +172,11 @@
       if (poles.length) {
         const g = G2;
         g.save();
-        g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy);
-        // Lift conductors to the cross-arm height. Building sprites are drawn afterwards,
+        // Apply a screen-vertical offset. Translating in map coordinates here would
+        // also shift the wires sideways because the canvas uses an isometric transform.
+        g.setTransform(16 * z, 8 * z, -16 * z, 8 * z, ox, oy - 38.4 * z);
+        // Conductors now sit above the pole shafts; building sprites are drawn afterwards,
         // so service drops are naturally occluded behind every residential building.
-        g.translate(0, -4.8);
         g.lineCap = 'round'; g.lineJoin = 'round';
         const cable = (a, b, highVoltage = false) => {
           const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
@@ -207,14 +208,23 @@
           g.lineTo(ax - ux * 0.10 + uy * 0.09, ay - uy * 0.10 - ux * 0.09);
           g.closePath(); g.fill();
         };
-        // Transmission backbone: every pole connects to its nearest neighbour.
+        // Transmission backbone: connect each pole to its nearest neighbour.
+        // Deduplicate by pair rather than relying on array order, so a pole whose
+        // nearest neighbour has a lower index still receives a visible wire.
+        const linkedPolePairs = new Set();
         for (let i = 0; i < poles.length; i++) {
           let best = -1, dist = Infinity;
           for (let j = 0; j < poles.length; j++) if (j !== i) {
             const d = Math.abs(poles[i].p[0] - poles[j].p[0]) + Math.abs(poles[i].p[1] - poles[j].p[1]);
             if (d < dist) { dist = d; best = j; }
           }
-          if (best > i && dist <= 24) cable(poles[i].p, poles[best].p, poles[i].id === 'highVoltagePole' || poles[best].id === 'highVoltagePole');
+          if (best >= 0 && dist <= 24) {
+            const lo = Math.min(i, best), hi = Math.max(i, best), pair = lo + ':' + hi;
+            if (!linkedPolePairs.has(pair)) {
+              linkedPolePairs.add(pair);
+              cable(poles[i].p, poles[best].p, poles[i].id === 'highVoltagePole' || poles[best].id === 'highVoltagePole');
+            }
+          }
           if (plants.length) {
             let src = plants[0], sd = Infinity;
             for (const p0 of plants) { const d = Math.abs(p0[0] - poles[i].p[0]) + Math.abs(p0[1] - poles[i].p[1]); if (d < sd) { sd = d; src = p0; } }
