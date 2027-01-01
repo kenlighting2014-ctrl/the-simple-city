@@ -452,13 +452,30 @@ for (const d of [
         g.lineTo(ax - ux * 0.09 + uy * 0.075, ay - uy * 0.09 - ux * 0.075);
         g.closePath(); g.fill();
       };
-      // Small round access joints make every route read as a real buried utility line.
+      // Draw an actual continuous run between every pair of adjacent route tiles.
+      // The previous renderer only painted the round node markers; it never called edge().
       for (const q of cells) {
-        const x = q % n + 0.5, y = ((q / n) | 0) + 0.5;
-        g.fillStyle = pipe ? '#103c5d' : '#191d22';
-        g.beginPath(); g.arc(x, y, 0.105, 0, Math.PI * 2); g.fill();
-        g.fillStyle = pipe ? '#63d5f1' : '#e4b64e';
-        g.beginPath(); g.arc(x - 0.018, y - 0.025, 0.055, 0, Math.PI * 2); g.fill();
+        const tx = q % n, ty = (q / n) | 0;
+        const x = tx + 0.5, y = ty + 0.5;
+        if (tx + 1 < n && cells.has(q + 1)) edge(x, y, x + 1, y);
+        if (ty + 1 < w.h && cells.has(q + n)) edge(x, y, x, y + 1);
+      }
+      // Only show compact inspection/coupling nodes at route ends and junctions.
+      for (const q of cells) {
+        const tx = q % n, ty = (q / n) | 0;
+        let degree = 0;
+        if (tx > 0 && cells.has(q - 1)) degree++;
+        if (tx + 1 < n && cells.has(q + 1)) degree++;
+        if (ty > 0 && cells.has(q - n)) degree++;
+        if (ty + 1 < w.h && cells.has(q + n)) degree++;
+        if (degree === 2) continue;
+        const x = tx + 0.5, y = ty + 0.5;
+        g.fillStyle = pipe ? '#071c2b' : '#080b0e';
+        g.fillRect(x - 0.13, y - 0.13, 0.26, 0.26);
+        g.fillStyle = pipe ? '#58c9e8' : '#b17a27';
+        g.fillRect(x - 0.075, y - 0.075, 0.15, 0.15);
+        g.fillStyle = pipe ? '#d2f8ff' : '#f4cf72';
+        g.fillRect(x - 0.025, y - 0.025, 0.05, 0.05);
       }
       g.restore();
     }
