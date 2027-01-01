@@ -12307,7 +12307,7 @@ for (const d of [
           <b>${title}</b>
           <span>${visibleSupplyItems.length} tools</span>
         </div>
-        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => { const utility = it.k === 'utility'; const d = it.k === 'build' ? DEFS[it.t] : null; const name = utility ? (it.t === 'pipe' ? 'Underground Water Pipe' : 'Underground Power Cable') : d.name; const cost = utility ? (it.t === 'pipe' ? 12 : 16) : d.cost; const pixel = utility ? (it.t === 'pipe' ? '<span class="utility-pixel pipe">▦</span>' : '<span class="utility-pixel cable">▥</span>') : thumb(Spr.b[d.id][it.t === T.wind ? 0 : 1][0], 104, 66); return '<button class="item" data-item="' + i + '" aria-pressed="' + (tool.k === it.k && tool.t === it.t) + '"><div class="pic">' + pixel + '</div><b>' + esc(name) + '</b><em>' + money(cost) + '</em><small>' + (utility ? 'Drag to lay a connected underground route' : esc(d.desc || '')) + '</small></button>'; }).join('')}</div>
+        <div id="items" class="supply-items">${visibleSupplyItems.map((it, i) => { const utility = it.k === 'utility'; const lockedCable = utility && it.t === 'cable' && localStorage.getItem('simplecity.utilityCableUnlocked.v1') !== '1'; const d = it.k === 'build' ? DEFS[it.t] : null; const name = utility ? (it.t === 'pipe' ? 'Underground Water Pipe' : 'Underground Power Cable') : d.name; const cost = utility ? (it.t === 'pipe' ? 12 : 16) : d.cost; const pixel = utility ? (it.t === 'pipe' ? '<span class="utility-pixel pipe">▦</span>' : '<span class="utility-pixel cable">▥</span>') : thumb(Spr.b[d.id][it.t === T.wind ? 0 : 1][0], 104, 66); const sub = lockedCable ? 'Double-click to unlock · 2,000 ⚡' : utility ? 'Drag to lay a connected underground route' : esc(d.desc || ''); return '<button class="item' + (lockedCable ? ' locked' : '') + '" data-item="' + i + '" aria-pressed="' + (!lockedCable && tool.k === it.k && tool.t === it.t) + '"><div class="pic">' + pixel + (lockedCable ? '<span class="lock">🔒</span>' : '') + '</div><b>' + esc(name) + '</b><em>' + (lockedCable ? '2,000 ⚡ to unlock' : money(cost)) + '</em><small>' + sub + '</small></button>'; }).join('')}</div>
       </div>`;
   };
 
@@ -12347,8 +12347,29 @@ for (const d of [
     } else if (item) {
       const selected = visibleSupplyItems[Number(item.dataset.item)];
       if (selected) {
-        Sound.play('tick');
-        if (!(tool.k === selected.k && tool.t === selected.t)) setTool({ ...selected }, supplyIndex());
+        if (selected.k === 'utility' && selected.t === 'cable' && localStorage.getItem('simplecity.utilityCableUnlocked.v1') !== '1') {
+          if (e.detail < 2) {
+            toast('Double-click Underground Power Cable to unlock it for 2,000 Lighting ⚡.', 'warn');
+            Sound.play('bad');
+            return;
+          }
+          if (Light.bal < 2000) {
+            toast('Need ' + (2000 - Light.bal) + ' more Lighting ⚡ to unlock the underground power cable.', 'warn');
+            Sound.play('bad');
+            return;
+          }
+          Light.bal -= 2000;
+          localStorage.setItem(Slots.lightKey(), String(Light.bal));
+          localStorage.setItem('simplecity.utilityCableUnlocked.v1', '1');
+          drawLight();
+          if (!$('#lightwin').hidden) drawLightWin();
+          toast('Underground Power Cable permanently unlocked!', 'good');
+          Sound.play('level');
+          setTool({ ...selected }, supplyIndex());
+        } else {
+          Sound.play('tick');
+          if (!(tool.k === selected.k && tool.t === selected.t)) setTool({ ...selected }, supplyIndex());
+        }
       }
     }
   }, true);
@@ -12554,7 +12575,7 @@ for (const d of [
         const tx = q % n, ty = (q / n) | 0;
         const x = tx + 0.5, y = ty + 0.5;
         if (tx + 1 < n && cells.has(q + 1)) edge(x, y, x + 1, y);
-        if (ty + 1 < w.h && cells.has(q + n)) edge(x, y, x, y + 1);
+        if (ty + 1 < n && cells.has(q + n)) edge(x, y, x, y + 1);
       }
       // Only show compact inspection/coupling nodes at route ends and junctions.
       for (const q of cells) {
@@ -12563,7 +12584,7 @@ for (const d of [
         if (tx > 0 && cells.has(q - 1)) degree++;
         if (tx + 1 < n && cells.has(q + 1)) degree++;
         if (ty > 0 && cells.has(q - n)) degree++;
-        if (ty + 1 < w.h && cells.has(q + n)) degree++;
+        if (ty + 1 < n && cells.has(q + n)) degree++;
         if (degree === 2) continue;
         const x = tx + 0.5, y = ty + 0.5;
         g.fillStyle = pipe ? '#071c2b' : '#080b0e';
@@ -12576,6 +12597,25 @@ for (const d of [
       g.restore();
     }
     drawObjectsBeforeUtility(w, now, z, ox, oy, x0, y0, x1, y1);
+  };
+}
+
+
+/* ---------- automatic utility overlay selection ---------- */
+{
+  const setToolBeforeUtilityLayer = setTool;
+  setTool = function(nextTool, cat = -1) {
+    setToolBeforeUtilityLayer(nextTool, cat);
+    let layer = '';
+    if (nextTool?.k === 'utility') {
+      if (nextTool.t === 'pipe') layer = 'water';
+      else if (nextTool.t === 'cable') layer = 'power';
+    } else if (nextTool?.k === 'build') {
+      const d = DEFS[nextTool.t];
+      if (d?.cat === 'power') layer = 'power';
+      else if (d?.cat === 'water') layer = 'water';
+    }
+    setLayer(layer);
   };
 }
 
